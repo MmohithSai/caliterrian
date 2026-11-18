@@ -365,6 +365,7 @@ export function HallOfFirstsSection({ onBookTrial }) {
               media={{ img: e.img, label: e.milestone, ratio: i === 0 ? "4/5" : "16/9" }}
               video={e.video}
               showLabel={false}
+              scrim="ct-media__scrim--pano"
               className={i === 0 ? "sm:h-full sm:!aspect-auto" : ""}
             >
               <div>

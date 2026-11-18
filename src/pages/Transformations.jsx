@@ -52,7 +52,7 @@ export default function Transformations({ onBookTrial }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {UNLOCKS.map((u, i) => (
             <figure key={u.id} className={`group bg-[#131B25] border border-white/5 hover:border-[#2E8DFF]/30 overflow-hidden scroll-fade card-glow ${u.ratio === "16/9" ? "lg:col-span-2" : ""}`} style={{ transitionDelay: `${i * 0.1}s` }}>
-              <MediaSlot media={{ img: u.img, label: u.milestone, ratio: u.ratio }} video={u.video} showLabel={false} />
+              <MediaSlot media={{ img: u.img, label: u.milestone, ratio: u.ratio }} video={u.video} showLabel={false} scrim="ct-media__scrim--pano" />
               <figcaption className="p-6">
                 <span className="inline-block bg-[#2E8DFF]/10 border border-[#2E8DFF]/30 text-[#2E8DFF] text-xs font-bold uppercase tracking-wider px-3 py-1 mb-3">{u.milestone}</span>
                 <h3 className="font-heading text-2xl text-white tracking-wide">{u.name}</h3>
