@@ -20,17 +20,38 @@ Code: `src/lib/leads.js` posts to the URL in `VITE_SHEET_URL`.
 4. Put the URL in `.env.local` for local dev:
    `VITE_SHEET_URL=https://script.google.com/macros/s/…/exec`
    and in Vercel: **Project → Settings → Environment Variables →
-   `VITE_SHEET_URL`** (Production + Preview), then redeploy.
-5. Optional alert: in the Sheet, **Tools → Notification settings → Edit
-   notifications** → "Any changes are made" → email right away.
+   `VITE_SHEET_URL`** (Production + Preview), then **redeploy**. Vite bakes the
+   value in at build time, so an existing deployment won't pick it up.
+   If the URL is missing, the forms still open WhatsApp but log
+   `VITE_SHEET_URL not set` in the browser console and save nothing.
+5. Email alerts are built in: every lead also emails you its details (see
+   `ALERT_TO` in the script). The first deploy asks for permission to "send
+   email as you"; approve it.
 
 If you edit the script later, use **Deploy → Manage deployments → Edit →
-New version** so the URL stays the same.
+New version** so the URL stays the same (and approve any new permission prompt).
+
+## Test it
+
+```bash
+curl -L "https://script.google.com/macros/s/…/exec" -d '{"source":"Test","name":"Test Lead","phone":"9999999999"}'
+```
+
+PowerShell (Windows):
+
+```powershell
+curl.exe -L "https://script.google.com/macros/s/…/exec" -d '{\"source\":\"Test\",\"name\":\"Test Lead\",\"phone\":\"9999999999\"}'
+```
+
+Expect `{"ok":true}`, a new row in the Sheet, and an alert email.
 
 ## Apps Script (`Code.gs`)
 
 ```js
 const HEADERS = ["Timestamp", "Source", "Name", "Phone", "Age", "Program", "Goal", "Preferred time", "Message"];
+// Lead alerts go to the Google account that owns this script.
+// To send them somewhere else, replace with a fixed address: const ALERT_TO = "you@example.com";
+const ALERT_TO = Session.getEffectiveUser().getEmail();
 
 function doPost(e) {
   let d;
@@ -56,6 +77,21 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+
+  try {
+    MailApp.sendEmail({
+      to: ALERT_TO,
+      subject: `New lead: ${name} (${s(d.source, 20)})`,
+      // Plain text on purpose: form input never renders as HTML.
+      body: [
+        `Source: ${s(d.source, 20)}`, `Name: ${name}`, `Phone: ${phone}`,
+        `Age: ${s(d.age, 3)}`, `Program: ${s(d.program, 120)}`, `Goal: ${s(d.goal)}`,
+        `Preferred time: ${s(d.preferred_time, 60)}`, `Message: ${s(d.message, 2000)}`,
+        ``, `WhatsApp: https://wa.me/${phone.replace(/\D/g, "")}`,
+      ].join("\n"),
+    });
+  } catch (_) { /* row is already saved; a mail failure must not fail the request */ }
+
   return out({ ok: true });
 }
 
