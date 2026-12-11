@@ -58,8 +58,8 @@ const offer = (name, price, unit) => ({
 // the pages render. Deliberately carries no aggregateRating: Google treats
 // self-serving review markup on LocalBusiness as ineligible for rich results.
 function buildGym() {
-  const [openMorning, closeMorning] = ["05:00", "11:00"];
-  const [openEvening, closeEvening] = ["17:00", "22:00"];
+  const [openMorning, closeMorning] = HOURS.schema[0].match(/(\d{2}:\d{2})-(\d{2}:\d{2})/).slice(1);
+  const [openEvening, closeEvening] = HOURS.schema[1].match(/(\d{2}:\d{2})-(\d{2}:\d{2})/).slice(1);
   const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   return {
     "@type": "ExerciseGym",
@@ -163,7 +163,7 @@ export default function SEO({
     : `Calisthenics Gym in Hyderabad & Secunderabad | ${SITE_NAME}`;
   const desc =
     description ||
-    `${BASE_DESC}. Kids & adult batches 5 AM–10 PM, from ₹3,000/month. Book a free trial and movement assessment.`;
+    `${BASE_DESC}. Kids & adult batches 5 AM–9 PM, from ₹3,000/month. Book a free trial and movement assessment.`;
   const clean = path.startsWith("/") ? path : path ? `/${path}` : "";
   const canonical = `${SITE_URL}${clean}` || SITE_URL;
   const ogImage = abs(image || DEFAULT_OG_IMAGE);

@@ -141,7 +141,11 @@ export function MediaSlot({
   const imageSrc = img || media?.img;
   const videoSrc = video || media?.video;
   const style = media?.ratio ? { aspectRatio: media.ratio.replace("/", " / ") } : undefined;
-  const hasAsset = Boolean(imageSrc || videoSrc);
+  // A path can be set long before the file lands in /public (e.g. a new coach).
+  // Track the 404 so the slot falls back to the cinematic placeholder instead
+  // of showing a broken-image glyph.
+  const [imgFailed, setImgFailed] = useState(false);
+  const hasAsset = Boolean((imageSrc && !imgFailed) || videoSrc);
 
   // React doesn't reliably set the `muted` *attribute* on <video>, so Chrome's
   // autoplay gate can block muted-autoplay and the element just sits on its
@@ -151,7 +155,9 @@ export function MediaSlot({
   // the viewport and the device isn't on reduced motion / save-data / low RAM.
   // (Before this, a below-the-fold story video pulled 1.6 MB on every homepage
   // load, whatever the device.)
+  // Off-screen clips pause, so a phone never decodes more videos than it shows.
   const near = useInView(ref, { once: true, margin: "300px 0px" });
+  const onScreen = useInView(ref);
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !near || lowPower()) return;
@@ -159,9 +165,31 @@ export function MediaSlot({
     v.defaultMuted = true;
     v.preload = "auto";
     v.load();
+  }, [videoSrc, videoWebm, near]);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !near || lowPower()) return;
+    if (!onScreen) return void v.pause();
     const p = v.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
-  }, [videoSrc, videoWebm, near]);
+  }, [videoSrc, videoWebm, near, onScreen]);
+
+  // Probe the image independently of the <img> node when a monogram fallback is
+  // declared. The node can 404 before hydration attaches onError (prerendered
+  // pages), which would otherwise leave a permanently blank frame for an asset
+  // that simply hasn't been added yet. Skipped for lazy media without a fallback
+  // so offscreen images are still never fetched early.
+  useEffect(() => {
+    if (!imageSrc || !media?.monogram) return;
+    const probe = new Image();
+    probe.onerror = () => setImgFailed(true);
+    probe.onload = () => setImgFailed(false);
+    probe.src = imageSrc;
+    return () => {
+      probe.onerror = null;
+      probe.onload = null;
+    };
+  }, [imageSrc, media?.monogram]);
   const Layer = parallax ? motion.div : "div";
   const layerProps = parallax ? { style: { y } } : {};
 
@@ -175,8 +203,8 @@ export function MediaSlot({
             <source src={videoSrc} type="video/mp4" />
             {videoWebm && <source src={videoWebm} type="video/webm" />}
           </video>
-        ) : imageSrc ? (
-          <img src={imageSrc} alt="" loading="lazy" className={`ct-media__img ${zoom ? "ct-media__img--zoom" : ""} ${imgClassName}`} />
+        ) : imageSrc && !imgFailed ? (
+          <img src={imageSrc} alt="" loading="lazy" onError={() => setImgFailed(true)} className={`ct-media__img ${zoom ? "ct-media__img--zoom" : ""} ${imgClassName}`} />
         ) : (
           <span className="ct-media__grid" aria-hidden="true" />
         )}
@@ -184,6 +212,10 @@ export function MediaSlot({
 
       {/* Cinematic color grade: teal shadows · warm highlights · premium overlay */}
       {grade && hasAsset && <span className="ct-media__grade" aria-hidden="true" />}
+
+      {!hasAsset && media?.monogram && (
+        <span className="ct-media__mono" aria-hidden="true">{media.monogram}</span>
+      )}
 
       {!hasAsset && showLabel && (
         <span className="ct-media__ph">

@@ -36,14 +36,40 @@ export const NAP = {
 };
 
 // ── Opening hours ───────────────────────────────────────────────────────────
-// Two weekday batches per day.
+// Two weekday blocks per day: six one-hour morning batches and four one-hour
+// evening batches. The first evening batch is reserved for kids.
 export const HOURS = {
   morning: "5:00 AM – 11:00 AM",
-  evening: "5:00 PM – 10:00 PM",
+  evening: "5:00 PM – 9:00 PM",
   days: "Mon – Fri",
   // schema.org openingHours strings.
-  schema: ["Mo-Fr 05:00-11:00", "Mo-Fr 17:00-22:00"],
+  schema: ["Mo-Fr 05:00-11:00", "Mo-Fr 17:00-21:00"],
 };
+
+// ── Batch schedule (single source of truth) ─────────────────────────────────
+// One-hour sessions. Pricing, the booking form and the chat bot all read from
+// here so the published timetable can only be changed in one place.
+export const SESSION_MINUTES = 60;
+
+export const BATCHES = {
+  morning: [
+    "5:00 AM - 6:00 AM",
+    "6:00 AM - 7:00 AM",
+    "7:00 AM - 8:00 AM",
+    "8:00 AM - 9:00 AM",
+    "9:00 AM - 10:00 AM",
+    "10:00 AM - 11:00 AM",
+  ],
+  evening: [
+    "5:00 PM - 6:00 PM (Kids Only)",
+    "6:00 PM - 7:00 PM",
+    "7:00 PM - 8:00 PM",
+    "8:00 PM - 9:00 PM",
+  ],
+};
+
+// Coaching team names, displayed beside the timetable.
+export const COACH_NAMES = ["Vidya Sagar", "Lakpa", "Ritvik"];
 
 // ── Headline stats (consistent across Home / Transformations / About) ────────
 export const STATS = [

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import PageHero from "@/components/PageHero";
 import PageBackdrop from "@/components/PageBackdrop";
-import { submitForm } from "@/lib/supabase";
+import { submitAndOpenWhatsApp } from "@/lib/leads";
 import { NAP, SOCIAL, telLink, waLink } from "@/data/site";
 import { trackFormSubmit, trackWhatsApp, trackCall } from "@/lib/analytics";
 
@@ -34,15 +34,23 @@ export default function Contact({ onBookTrial }) {
     e.preventDefault();
     if (!form.name || !form.phone) { toast.error("Please fill your name and phone"); return; }
     setSubmitting(true);
-    const { ok, error } = await submitForm("submit-lead", form);
-    if (ok) {
-      trackFormSubmit("contact");
-      toast.success("Message sent! We'll contact you shortly.");
-      setForm({ name: "", phone: "", age: "", fitness_goal: "", interested_program: "", message: "", company: "" });
-    } else {
-      toast.error(error || "Could not send. Please try WhatsApp or call us.");
-    }
-    setSubmitting(false);
+    trackFormSubmit("contact");
+    trackWhatsApp("contact_form");
+    const { company, fitness_goal, interested_program, ...rest } = form;
+    if (company) return; // honeypot: bots fill the hidden field
+    await submitAndOpenWhatsApp(
+      "Contact",
+      { ...rest, goal: fitness_goal, program: interested_program },
+      [
+        "Hi Cali Terrain! I have a question.\n",
+        `Name: ${form.name}`,
+        `Phone: ${form.phone}`,
+        interested_program && `Program: ${interested_program}`,
+        fitness_goal && `Goal: ${fitness_goal}`,
+        form.message && `\n${form.message}`,
+      ].filter(Boolean).join("\n"),
+    );
+    setSubmitting(false); // back button may restore this page from bfcache
   };
 
   const contactCards = [
@@ -86,7 +94,7 @@ export default function Contact({ onBookTrial }) {
 
   return (
     <div className="relative isolate pt-24 min-h-screen bg-obsidian">
-      <SEO type="gym" title="Contact Cali Terrain: Calisthenics Gym in Bowenpally" description="Visit our calisthenics gym on Sikh Road near DPS School, Diamond Point, Bowenpally, Secunderabad. Call +91 86884 58907. Batches Mon–Fri, 5 AM–11 AM and 5 PM–10 PM." path="/contact" />
+      <SEO type="gym" title="Contact Cali Terrain: Calisthenics Gym in Bowenpally" description="Visit our calisthenics gym on Sikh Road near DPS School, Diamond Point, Bowenpally, Secunderabad. Call +91 86884 58907. One-hour batches Mon–Fri, 5–11 AM and 5–9 PM (5–6 PM kids only)." path="/contact" />
       <PageBackdrop />
 
       <PageHero
@@ -109,8 +117,9 @@ export default function Contact({ onBookTrial }) {
             <motion.p variants={fadeUp} className="text-[#9AA7B6] text-sm leading-relaxed mb-8 max-w-prose">
               Our calisthenics gym is on Sikh Road near DPS School at Diamond Point,
               Bowenpally, about five minutes from Paradise Circle and easy to reach from
-              Trimulgherry, Marredpally, Alwal, Karkhana and Begumpet. Batches run Monday
-              to Friday, 5:00&nbsp;AM–11:00&nbsp;AM and 5:00&nbsp;PM–10:00&nbsp;PM.
+              Trimulgherry, Marredpally, Alwal, Karkhana and Begumpet. One-hour batches
+              run Monday to Friday, 5:00&nbsp;AM–11:00&nbsp;AM and 5:00&nbsp;PM–9:00&nbsp;PM
+              (5:00–6:00&nbsp;PM is a kids-only batch).
             </motion.p>
             <motion.div variants={stagger} className="flex flex-col gap-4 mb-10">
               {contactCards.map((card) => (
@@ -263,7 +272,7 @@ export default function Contact({ onBookTrial }) {
                 whileHover={{ scale: 1.02, boxShadow: "0 0 35px rgba(46,141,255,0.4)" }}
                 whileTap={{ scale: 0.97 }}
               >
-                {submitting ? "Sending..." : "Send Message"} {!submitting && <Send className="w-4 h-4" />}
+                {submitting ? "Opening WhatsApp..." : "Send Message"} {!submitting && <Send className="w-4 h-4" />}
               </motion.button>
             </form>
           </motion.div>

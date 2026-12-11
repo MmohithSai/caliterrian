@@ -78,7 +78,7 @@ Parks are a fine place to practise once you know what you are doing. As a beginn
 
 Our facility in **Bowenpally, Secunderabad** is a purpose-built 10-zone indoor calisthenics gym: mobility, strength, skills, performance and freestyle areas, with coaching in every batch. Members travel in from Trimulgherry, Marredpally, Alwal, Kompally, Begumpet and Karkhana.
 
-Batches run **5:00 AM – 11:00 AM and 5:00 PM – 10:00 PM, Monday to Friday**. Group membership starts at ₹3,000 per month. See the full breakdown on our [pricing page](/pricing).
+Batches run **5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM, Monday to Friday**, one hour each. Group membership starts at ₹3,000 per month. See the full breakdown on our [pricing page](/pricing).
 
 ## Start This Week
 
@@ -93,7 +93,7 @@ Browse the [beginner and adult programs](/programs), or [get in touch](/contact)
     category: "Training Tips",
     excerpt:
       "The pull-up trains more muscle, transfers to more skills and reveals more about your training than any other single movement. Here is why we build everything around it.",
-    cover_image: "/transformations/priya-pullup.webp",
+    cover_image: "/stories/umang-pullups.webp",
     created_at: "2025-02-20",
     updated_at: "2026-08-20",
     author: "Cali Terrain Coaching Team",
@@ -165,7 +165,7 @@ Most beginners at Cali Terrain get their first unassisted pull-up in **6 to 12 w
 
 Our Bowenpally facility has bars at eight heights, rings, and every band strength, so there is always a version of the pull-up that is hard but doable for you today. Coaches program the ladder; you just show up.
 
-Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 10:00 PM, from ₹3,000 a month. See the [programs](/programs) or [book a free trial](/contact).`,
+Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM, from ₹3,000 a month. See the [programs](/programs) or [book a free trial](/contact).`,
   },
   {
     id: 3,
@@ -293,18 +293,18 @@ The monthly number is the least useful figure. Ask these instead:
 
 ## Batch Timings and How to Choose One
 
-We run two blocks a day, Monday to Friday:
+We run two blocks a day, Monday to Friday, in one-hour batches:
 
-- **Morning: 5:00 AM – 11:00 AM**
-- **Evening: 5:00 PM – 10:00 PM**
+- **Morning: 5:00 AM – 11:00 AM** (5, 6, 7, 8, 9 and 10 AM)
+- **Evening: 5:00 PM – 9:00 PM** (5, 6, 7 and 8 PM)
 
 We are closed on Saturday and Sunday, which surprises some people. It is deliberate: two full rest days a week is what lets five training days actually be productive, and it keeps coaches fresh rather than running seven-day rosters.
 
-Within those blocks you pick a slot and stick to it. A few practical notes:
+Within those blocks you pick a batch and stick to it. A few practical notes:
 
 - **5:00 – 7:00 AM** is the quietest and the most consistent crowd. If you struggle with adherence, mornings win.
 - **6:00 – 8:00 PM** is the busiest evening window. Great energy, and the best time to train if you like a full room.
-- **Kids' batches** sit in the early evening so they land after school hours.
+- **5:00 – 6:00 PM is a kids-only batch**, reserved for ages 6–16 so it lands straight after school.
 - Missing a day is fine. Missing a week is where progress goes.
 
 ## What Happens in Your First Session
@@ -458,7 +458,7 @@ You cannot see your own scapula. That is the honest argument for coaching on thi
 
 At our Bowenpally facility we have bars at eight heights, every band strength, and rings, so there is always a version of this that is hard-but-doable for you today. Members get their first pull-up in **6 to 12 weeks** on this progression.
 
-Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 10:00 PM. Group membership is ₹3,000 a month.
+Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM. Group membership is ₹3,000 a month.
 
 Next skill after this one: [the muscle-up progression guide](/blog/muscle-up-progression-guide). New to all of this? Start with [calisthenics for beginners](/blog/calisthenics-for-beginners).
 
@@ -524,7 +524,7 @@ Sixty minutes, structured the same way every time so children know where they ar
 
 Kids' batches run in the **early evening, Monday to Friday**, so they land after school hours. We are closed Saturday and Sunday.
 
-The full evening block runs 5:00 PM – 10:00 PM; kids' slots sit at the start of it. Exact slots depend on the age band and current batch size, so [message us](/contact) and we will tell you what is open this month.
+The evening block runs 5:00 PM – 9:00 PM, and the **5:00 – 6:00 PM batch is kids only**. Exact availability for other age bands depends on current batch size, so [message us](/contact) and we will tell you what is open this month.
 
 Fees follow our standard group membership, currently **₹3,000 per month**, with no joining fee and no lock-in. Full details on the [pricing page](/pricing).
 
@@ -657,7 +657,7 @@ Do both, weighted toward whichever you enjoy. A calisthenics base with some load
 
 You will learn more from one coached session than from another week of comparison articles, including this one.
 
-Our facility in Bowenpally, Secunderabad is a 10-zone indoor calisthenics gym with coaching on the floor in every batch. Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 10:00 PM, from ₹3,000 a month.
+Our facility in Bowenpally, Secunderabad is a 10-zone indoor calisthenics gym with coaching on the floor in every batch. Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM, from ₹3,000 a month.
 
 [See the programs](/programs) · [Check fees](/pricing) · [Book a free trial](/contact)`,
   },
@@ -769,7 +769,7 @@ The transition happens in about a third of a second. You cannot self-diagnose it
 
 Our **skill arena** in Bowenpally has rings at every height, bars at eight heights, and coaches who have taken members from a first pull-up to a strict muscle-up. Deepak went from zero pull-ups to a muscle-up over eighteen months on exactly this progression.
 
-Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 10:00 PM. Group membership is ₹3,000 a month.
+Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM. Group membership is ₹3,000 a month.
 
 [See the skills program](/programs) · [Book a free trial](/contact)`,
   },

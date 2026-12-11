@@ -7,15 +7,19 @@ import PageBackdrop from "@/components/PageBackdrop";
 import ElectricBorder from "@/components/reactbits/ElectricBorder";
 import ShinyText from "@/components/reactbits/ShinyText";
 import { useScrollReveal } from "@/lib/useScrollReveal";
+import { BATCHES, COACH_NAMES, SESSION_MINUTES } from "@/data/site";
 
 const G3 = [{ duration: "Monthly", price: "3,000" }, { duration: "Quarterly", price: "7,500" }, { duration: "Half Yearly", price: "13,500" }];
 const G5 = [{ duration: "Monthly", price: "4,500" }, { duration: "Quarterly", price: "12,000" }, { duration: "Half Yearly", price: "21,000" }];
 const P3 = [{ duration: "Monthly", price: "10,000" }, { duration: "Quarterly", price: "25,500" }];
 const P5 = [{ duration: "Monthly", price: "15,000" }, { duration: "Quarterly", price: "40,000" }];
-const GM = ["5:00 AM - 6:30 AM", "6:30 AM - 8:00 AM", "8:00 AM - 9:30 AM", "9:30 AM - 11:00 AM"];
-const GE = ["5:00 PM - 6:00 PM (Kids Only)", "6:00 PM - 7:00 PM (Kids & Adults)", "7:00 PM - 8:30 PM", "8:30 PM - 10:00 PM"];
-const PM = ["6:00 AM - 7:00 AM", "7:00 AM - 8:00 AM", "8:00 AM - 9:00 AM", "9:00 AM - 10:00 AM"];
-const PE = ["6:00 PM - 7:00 PM", "7:00 PM - 8:00 PM", "8:00 PM - 9:00 PM", "9:00 PM - 10:00 PM"];
+const GM = BATCHES.morning;
+const GE = BATCHES.evening;
+// Personal training runs the same hourly grid; the kids-only label only
+// applies to the group floor, so it is stripped here.
+const PM = GM;
+const PE = GE.map((t) => t.replace(" (Kids Only)", ""));
+
 
 
 // Fees questions people actually search for. Rendered on the page *and* sent
@@ -31,7 +35,7 @@ const FEES_FAQ = [
   },
   {
     q: "What are the batch timings?",
-    a: "Batches run Monday to Friday. Morning batches are 5:00 AM to 11:00 AM and evening batches are 5:00 PM to 10:00 PM, with kids' slots at the start of the evening block. We are closed on Saturday and Sunday.",
+    a: "Batches run Monday to Friday, one hour each. Morning batches start at 5, 6, 7, 8, 9 and 10 AM, running through to 11 AM. Evening batches are 5–6 PM (kids only), 6–7 PM, 7–8 PM and 8–9 PM. We are closed on Saturday and Sunday.",
   },
   {
     q: "Is the trial session really free?",
@@ -94,7 +98,7 @@ export default function Pricing({ onBookTrial }) {
 
   return (
     <div className="relative isolate pt-24 min-h-screen bg-obsidian">
-      <SEO title="Calisthenics Gym Fees & Batch Timings, Secunderabad" description="Cali Terrain fees: group training ₹3,000/month, personal coaching ₹10,000/month, drop-in ₹400. Batches Mon–Fri, 5 AM–11 AM and 5 PM–10 PM. Free trial included." path="/pricing" schema={[faqSchema(FEES_FAQ)]} />
+      <SEO title="Calisthenics Gym Fees & Batch Timings, Secunderabad" description={`Cali Terrain fees: group training ₹3,000/month, personal coaching ₹10,000/month, drop-in ₹400. One-hour batches Mon–Fri, 5–11 AM and 5–9 PM (5–6 PM kids only). Coaches: ${COACH_NAMES.join(", ")}. Free trial included.`} path="/pricing" schema={[faqSchema(FEES_FAQ)]} />
       <PageBackdrop />
       <PageHero
         eyebrow="Investment in Yourself"
@@ -108,7 +112,7 @@ export default function Pricing({ onBookTrial }) {
         <div className="mb-10 scroll-fade">
           <p className="section-tag">Group Sessions</p>
           <h2 className="font-heading text-4xl sm:text-5xl text-white leading-none">GROUP TRAINING</h2>
-          <p className="text-[#8A99AB] text-sm mt-2">75-minute sessions with expert coaching in a motivating group environment.</p>
+          <p className="text-[#8A99AB] text-sm mt-2">{SESSION_MINUTES}-minute sessions with expert coaching in a motivating group environment.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <PriceCard plans={G3} title="3 DAYS / WEEK" subtitle="Mon, Wed, Fri" icon={Users} />
@@ -163,12 +167,13 @@ export default function Pricing({ onBookTrial }) {
           <div className="mb-10 scroll-fade">
             <p className="section-tag">Schedule</p>
             <h2 className="font-heading text-4xl sm:text-5xl text-white leading-none">BATCH TIMINGS</h2>
-            <p className="text-[#8A99AB] text-sm mt-2">Choose a batch that fits your routine.</p>
+            <p className="text-[#8A99AB] text-sm mt-2">Choose a batch that fits your routine. Every session is {SESSION_MINUTES} minutes, coached by {COACH_NAMES.slice(0, -1).join(", ")} &amp; {COACH_NAMES.slice(-1)}.</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <TimingBlock title="GROUP SESSIONS" icon={Users} morning={GM} evening={GE} />
             <TimingBlock title="PERSONAL TRAINING" icon={User} morning={PM} evening={PE} />
           </div>
+          <p className="text-[#8A99AB] text-xs mt-6 scroll-fade">The 5:00–6:00 PM evening batch is reserved exclusively for kids (ages 6–16). All other batches are open to adults 16+.</p>
         </div>
       </section>
 
