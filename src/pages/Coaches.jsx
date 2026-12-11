@@ -25,22 +25,13 @@ const COACHES = [
     image: "/coaches/lakpa.webp",
   },
   {
-    name: "Coach Ananya", role: "Skills & Mobility Coach",
-    bio: "Coach Ananya specializes in active flexibility, joint conditioning, and women's calisthenics progressions, helping members achieve strict control without injury.",
-    specialties: ["Calisthenics Skills", "Mobility & Range", "Women's Calisthenics", "Handstand Fundamentals"],
-    certifications: ["Functional Movement Specialist", "Calisthenics Mobility Certified", "Gymnastics Foundations"],
-    philosophy: "Control creates freedom. Build a body that moves without friction or pain.",
-    experience: "4+ Years", members: "250+ Trained",
-    image: "/coaches/ananya.webp",
-  },
-  {
-    name: "Coach Siddharth", role: "Strength & Conditioning Coach",
-    bio: "Coach Siddharth leads athletic conditioning, HYROX preparation, and power development, combining functional endurance with heavy bodyweight strength.",
-    specialties: ["Strength Training", "Conditioning & HYROX", "Athletic Performance", "Metabolic Conditioning"],
-    certifications: ["Certified Strength & Conditioning Coach", "HYROX Performance Trainer", "Sports Nutrition Specialist"],
-    philosophy: "Consistency over intensity. Small daily improvements lead to massive long-term transformations.",
-    experience: "6+ Years", members: "350+ Trained",
-    image: "/coaches/siddharth.webp",
+    name: "Ritvik", role: "Strength & Skills Coach",
+    bio: "Coach Ritvik works with beginners and intermediate members on the fundamentals: pull-ups, dips, push-ups, handstands and clean movement, with a steady focus on form and progression.",
+    specialties: ["Beginner Strength", "Skills & Progressions", "Group Batch Coaching", "Form & Technique"],
+    certifications: ["Calisthenics Coaching Certification", "Movement Assessment & Programming"],
+    philosophy: "Own the basics first. Everything advanced is just the basics, done better.",
+    experience: "3+ Years", members: "150+ Trained",
+    image: "/coaches/ritvik.webp",
   },
 ];
 
@@ -60,8 +51,12 @@ export default function Coaches({ onBookTrial }) {
         {COACHES.map((coach, i) => (
           <div key={i} className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start scroll-fade">
             <div className={`relative ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-              <div className="group aspect-[4/5] overflow-hidden bg-[#131B25]">
-                <img src={coach.image} alt={coach.name} className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" onError={(e) => { e.target.style.display = "none"; e.target.parentElement.style.background = "#1A2230"; }} />
+              <div className="group relative aspect-[4/5] overflow-hidden bg-[#131B25]">
+                {/* Initials sit behind the photo so a missing portrait still reads */}
+                <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+                  <span className="font-heading text-6xl text-white/10">{coach.name.replace("Coach ", "").split(" ").map((w) => w[0]).join("")}</span>
+                </div>
+                <img src={coach.image} alt={coach.name} className="relative w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" onError={(e) => { e.target.style.opacity = "0"; }} />
               </div>
               <div className="absolute -bottom-4 -right-4 bg-[#2E8DFF] p-4 hidden md:block">
                 <p className="font-heading text-xl text-white">{coach.experience}</p>

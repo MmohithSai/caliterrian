@@ -94,7 +94,7 @@ export default function Contact({ onBookTrial }) {
 
   return (
     <div className="relative isolate pt-24 min-h-screen bg-obsidian">
-      <SEO type="gym" title="Contact Cali Terrain: Calisthenics Gym in Bowenpally" description="Visit our calisthenics gym on Sikh Road near DPS School, Diamond Point, Bowenpally, Secunderabad. Call +91 86884 58907. Batches Mon–Fri, 5 AM–11 AM and 5 PM–10 PM." path="/contact" />
+      <SEO type="gym" title="Contact Cali Terrain: Calisthenics Gym in Bowenpally" description="Visit our calisthenics gym on Sikh Road near DPS School, Diamond Point, Bowenpally, Secunderabad. Call +91 86884 58907. One-hour batches Mon–Fri, 5–11 AM and 5–9 PM (5–6 PM kids only)." path="/contact" />
       <PageBackdrop />
 
       <PageHero
@@ -117,8 +117,9 @@ export default function Contact({ onBookTrial }) {
             <motion.p variants={fadeUp} className="text-[#9AA7B6] text-sm leading-relaxed mb-8 max-w-prose">
               Our calisthenics gym is on Sikh Road near DPS School at Diamond Point,
               Bowenpally, about five minutes from Paradise Circle and easy to reach from
-              Trimulgherry, Marredpally, Alwal, Karkhana and Begumpet. Batches run Monday
-              to Friday, 5:00&nbsp;AM–11:00&nbsp;AM and 5:00&nbsp;PM–10:00&nbsp;PM.
+              Trimulgherry, Marredpally, Alwal, Karkhana and Begumpet. One-hour batches
+              run Monday to Friday, 5:00&nbsp;AM–11:00&nbsp;AM and 5:00&nbsp;PM–9:00&nbsp;PM
+              (5:00–6:00&nbsp;PM is a kids-only batch).
             </motion.p>
             <motion.div variants={stagger} className="flex flex-col gap-4 mb-10">
               {contactCards.map((card) => (

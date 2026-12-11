@@ -973,6 +973,23 @@ html {
   mask-image: radial-gradient(120% 120% at 50% 42%, #000 22%, transparent 80%);
 }
 
+/* Oversized monogram behind a pending media slot (e.g. a new coach portrait)
+   so the empty frame still looks composed rather than broken. */
+.ct-media__mono {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(6rem, 14vw, 11rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.07);
+  user-select: none;
+  pointer-events: none;
+}
+
 /* Gradient scrim → text-over-image legibility + blue cinematic grade */
 .ct-media__scrim {
   position: absolute;

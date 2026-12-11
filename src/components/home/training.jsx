@@ -85,13 +85,13 @@ export function CoachesSection() {
         whileInView="visible"
         viewport={vpOnce}
         variants={stagger}
-        className="ct-scroll-x -mx-6 gap-4 px-6 pb-2 scroll-pl-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4"
+        className="ct-scroll-x -mx-6 gap-4 px-6 pb-2 scroll-pl-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6"
       >
-        {/* Phone: one portrait card per swipe instead of four 800px cards stacked */}
+        {/* Phone: one portrait card per swipe instead of three 800px cards stacked */}
         {COACHES.items.map((coach) => (
           <motion.article key={coach.role + coach.name} variants={reveal} className="ct-card flex w-[82vw] max-w-[340px] flex-col overflow-hidden sm:w-auto sm:max-w-none">
             <div className={`group overflow-hidden ${coach.placeholder ? "opacity-80" : ""}`}>
-              <MediaSlot media={{ ...coach.media, ratio: "3/4" }} align="" scrim="ct-media__scrim--full">
+              <MediaSlot media={{ ...coach.media, ratio: "3/4" }} align="" scrim="ct-media__scrim--full" showLabel={false}>
                 <div className="flex">
                   <span className="bg-[#1F6FE0] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">{coach.tag}</span>
                 </div>
@@ -127,6 +127,10 @@ export function CoachesSection() {
                     </span>
                   </figcaption>
                 </figure>
+              ) : coach.note ? (
+                <p className="mt-auto border-t border-[#1E2A38] pt-3 text-xs italic text-[#8A99AB]">
+                  {coach.note}
+                </p>
               ) : (
                 <p className="mt-auto border-t border-[#1E2A38] pt-3 text-xs italic text-[#5C6B7C]">
                   We're growing our coaching team. This profile is on the way.

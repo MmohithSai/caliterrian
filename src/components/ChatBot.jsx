@@ -14,10 +14,10 @@ const QUICK_OPTIONS = [
 const BOT_RESPONSES = {
   "trial": "Great choice! You can book a free trial at Cali Terrain by calling us at 8688458907 or chatting on WhatsApp. We'd love to have you!",
   "adult": "Our Adult Calisthenics program covers pull-ups, dips, push-ups, core control, and full-body strength. Suitable for all levels, 16+ years. Sessions run morning and evening.",
-  "kids": "Kids Calisthenics at Cali Terrain is for ages 6-16. We focus on coordination, confidence, discipline and athletic development through fun bodyweight training.",
+  "kids": "Kids Calisthenics at Cali Terrain is for ages 6-16. We focus on coordination, confidence, discipline and athletic development through fun bodyweight training. The 5:00-6:00 PM batch is exclusively for kids.",
   "weight": "Our Weight Loss Program combines bodyweight conditioning, circuit training and progressive overload. Many members lose 10-15kg in 3-5 months!",
-  "timing": "We're at SS Complex, 156/2, Sikh Rd, Bowenpally, Secunderabad 500009.\n\nMorning: 5:00 AM - 11:00 AM\nEvening: 5:00 PM - 10:00 PM\n\nCall: 8688458907",
-  "coach": "You can speak to Coach Vidya Sagar directly on WhatsApp: 8688458907. He'll be happy to discuss your fitness goals!",
+  "timing": "We're at SS Complex, 156/2, Sikh Rd, Bowenpally, Secunderabad 500009.\n\nOne-hour batches, Monday to Friday:\nMorning: 5:00 AM - 11:00 AM (5, 6, 7, 8, 9, 10 AM)\nEvening: 5:00 PM - 9:00 PM (5-6 PM is kids only)\n\nCoaches: Vidya Sagar, Lakpa & Ritvik\nCall: 8688458907",
+  "coach": "Our coaching team is Vidya Sagar (Head Coach & Founder), Lakpa (Coach & Competitive Athlete) and Ritvik (Strength & Skills Coach). You can speak to Coach Vidya Sagar directly on WhatsApp: 8688458907. He'll be happy to discuss your fitness goals!",
   "default": "Thanks for reaching out! For specific questions, please call us at 8688458907 or visit us at Cali Terrain, Bowenpally. We're always happy to help!",
 };
 

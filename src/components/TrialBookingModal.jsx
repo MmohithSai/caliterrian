@@ -10,7 +10,7 @@ const PROGRAMS = [
   "Handstand & Skill Training", "Personal Coaching", "Group Training", "Other",
 ];
 
-const TIME_SLOTS = ["Morning (5AM - 11AM)", "Evening (5PM - 10PM)", "Flexible"];
+const TIME_SLOTS = ["Morning (5AM - 11AM)", "Evening (5PM - 9PM)", "Flexible"];
 
 const emptyForm = { name: "", phone: "", age: "", program: "", goal: "", preferred_time: "", company: "" };
 

@@ -86,6 +86,7 @@ export function VisitSection({ onBookTrial }) {
               <div className="font-semibold text-white">Open {HOURS.days}</div>
               <div className="text-[#9AA7B6]">Morning {HOURS.morning}</div>
               <div className="text-[#9AA7B6]">Evening {HOURS.evening}</div>
+              <div className="text-[#8A99AB] text-xs mt-1">One-hour batches · 5–6 PM is kids only</div>
             </div>
           </motion.div>
 
