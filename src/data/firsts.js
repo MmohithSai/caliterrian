@@ -5,9 +5,10 @@
 // `date` and `quote` are optional; `video` plays muted in the detail view.
 import { RESULTS } from "./home";
 
+// Media is CDN-cached (vercel.json): bump ?v= when a file is replaced.
 export const UNLOCKS = [
-  { id: "probin-muscle-up", name: "Probin", milestone: "Muscle-Up Unlocked",  img: "/hall-of-fame/probin-muscle-up.webp", video: "/hall-of-fame/probin-muscle-up.mp4", ratio: "4/5" },
-  { id: "umang-back-lever", name: "Umang",  milestone: "Back Lever Unlocked", img: "/hall-of-fame/umang-back-lever.webp", video: "/hall-of-fame/umang-back-lever.mp4", ratio: "16/9" },
+  { id: "probin-muscle-up", name: "Probin", milestone: "Muscle-Up Unlocked",  img: "/hall-of-fame/probin-muscle-up.webp?v=2", video: "/hall-of-fame/probin-muscle-up.mp4?v=2", ratio: "4/5" },
+  { id: "umang-back-lever", name: "Umang",  milestone: "Back Lever Unlocked", img: "/hall-of-fame/umang-back-lever.webp?v=2", video: "/hall-of-fame/umang-back-lever.mp4?v=2", ratio: "16/9" },
 ];
 
 export const FIRSTS = [
