@@ -5,7 +5,12 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Build output, deploy output and local capture/scratch folders (see .gitignore).
+  globalIgnores([
+    'dist', '.vercel', '.agents', '.claude', '.gstack', '.hero-tmp', 'public',
+    'assets', 'assetss', 'dev', 'studio', 'gym assets', 'page 2 assets',
+    'pullup assets', 'recovered-hero-videos',
+  ]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -17,9 +22,14 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Data builders and small helpers live beside the components that use them.
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['faqSchema', 'articleSchema', 'ROUTES', 'SITE_URL', 'render', 'AppShell'] }],
+    },
   },
   {
-    files: ['api/**/*.js'],
+    // Node-side files: build config and build/asset scripts.
+    files: ['*.config.js', 'scripts/**/*.{js,mjs}', 'api/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])

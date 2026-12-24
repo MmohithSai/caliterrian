@@ -23,20 +23,16 @@ export default function Navbar({ onBookTrial }) {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
     // Reset transient nav UI on navigation. Intentional state sync to an
-    // external change (the URL), not a render-derived value.
+    // external change (the URL), not a render-derived value. Scroll position
+    // on navigation is owned by App.jsx (after the page fade-out).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMobileOpen(false);
-    // Deep links like /programs#kids-calisthenics (footer, blog posts) must
-    // land on the section, not at the top of the page.
-    const target = location.hash && document.querySelector(location.hash);
-    if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
 
   // While the mobile menu is open: lock the page behind it and let Escape close
@@ -56,8 +52,11 @@ export default function Navbar({ onBookTrial }) {
   return (
     <nav
       data-testid="navbar"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
+      aria-label="Main"
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,padding,border-color] duration-300 ${
+        // An open menu needs a solid bar too: at the top of the hero the bar is
+        // transparent and the logo row floated over the footage above the panel.
+        scrolled || mobileOpen
           ? "bg-obsidian/95 backdrop-blur-md border-b border-white/5 py-2"
           : "bg-transparent py-4"
       }`}
@@ -66,13 +65,14 @@ export default function Navbar({ onBookTrial }) {
         {/* Logo */}
         <Link to="/" data-testid="navbar-logo" className="flex items-center gap-3">
           <img src={logo} alt="Cali Terrain" width="100" height="96" className="h-10 w-auto" />
-          <span className="font-heading text-2xl text-white tracking-wider hidden sm:block">
+          <span className="font-heading text-2xl text-white tracking-wider whitespace-nowrap hidden sm:block">
             CALI TERRAIN
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-1">
+        {/* Desktop Nav — from xl up: eight links + wordmark + CTA wrapped onto
+            three lines between 1024 and 1150px, so below that it's the menu. */}
+        <div className="hidden xl:flex items-center gap-1">
           {NAV_LINKS.map((link) => {
             const active = location.pathname === link.to;
             return (
@@ -80,8 +80,9 @@ export default function Navbar({ onBookTrial }) {
                 key={link.to}
                 to={link.to}
                 data-testid={`nav-link-${link.label.toLowerCase()}`}
-                className={`relative text-xs font-bold uppercase tracking-widest px-3 py-2 transition-colors duration-200 ${
-                  active ? "text-[#2E8DFF]" : "text-zinc-400 hover:text-white"
+                aria-current={active ? "page" : undefined}
+                className={`relative whitespace-nowrap text-xs font-bold uppercase tracking-widest px-3 py-2 transition-colors duration-200 ${
+                  active ? "text-[#2E8DFF]" : "text-[#9AA7B6] hover:text-white"
                 }`}
               >
                 {link.label}
@@ -105,7 +106,7 @@ export default function Navbar({ onBookTrial }) {
             onClick={onBookTrial}
             whileHover={reduce ? undefined : { scale: 1.04 }}
             whileTap={reduce ? undefined : { scale: 0.96 }}
-            className="hidden sm:flex items-center gap-2 bg-[#2E8DFF] hover:bg-[#1F6FE0] text-white text-xs font-bold uppercase tracking-widest px-5 py-2.5 transition-colors duration-200"
+            className="hidden sm:flex items-center gap-2 whitespace-nowrap bg-[#2E8DFF] hover:bg-[#1F6FE0] text-white text-xs font-bold uppercase tracking-widest px-5 py-2.5 transition-colors duration-200"
           >
             Book Free Trial <ChevronRight className="w-3 h-3" />
           </motion.button>
@@ -115,7 +116,7 @@ export default function Navbar({ onBookTrial }) {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
-            className="lg:hidden text-white p-2.5 -mr-2.5"
+            className="xl:hidden text-white p-2.5 -mr-2.5"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -132,7 +133,8 @@ export default function Navbar({ onBookTrial }) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-obsidian/98 backdrop-blur-lg border-t border-white/5"
+            data-lenis-prevent
+            className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-obsidian/98 backdrop-blur-lg border-t border-white/5"
           >
             <motion.div
               initial="hidden"
@@ -144,10 +146,11 @@ export default function Navbar({ onBookTrial }) {
                 <motion.div key={link.to} variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}>
                   <Link
                     to={link.to}
+                    aria-current={location.pathname === link.to ? "page" : undefined}
                     className={`block text-sm font-bold uppercase tracking-widest py-3 border-b border-white/5 transition-colors duration-200 ${
                       location.pathname === link.to
                         ? "text-[#2E8DFF]"
-                        : "text-zinc-400 hover:text-white"
+                        : "text-[#9AA7B6] hover:text-white"
                     }`}
                   >
                     {link.label}

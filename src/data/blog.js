@@ -8,7 +8,7 @@ export const BLOG_POSTS = [
   {
     id: 1,
     slug: "calisthenics-for-beginners",
-    title: "CALISTHENICS FOR BEGINNERS: WHERE TO START IN HYDERABAD",
+    title: "Calisthenics for Beginners: Where to Start in Hyderabad",
     category: "Education",
     excerpt:
       "A complete beginner's guide to calisthenics: the first four movements, a realistic 8-week plan, and what a first session in Secunderabad actually looks like.",
@@ -89,7 +89,7 @@ Browse the [beginner and adult programs](/programs), or [get in touch](/contact)
   {
     id: 2,
     slug: "benefits-of-pull-ups",
-    title: "5 REASONS PULL-UPS ARE THE KING OF EXERCISES",
+    title: "5 Reasons Pull-Ups Are the King of Exercises",
     category: "Training Tips",
     excerpt:
       "The pull-up trains more muscle, transfers to more skills and reveals more about your training than any other single movement. Here is why we build everything around it.",
@@ -170,7 +170,7 @@ Batches run Monday to Friday, 5:00 AM – 11:00 AM and 5:00 PM – 9:00 PM, from
   {
     id: 3,
     slug: "kids-calisthenics-benefits",
-    title: "WHY EVERY CHILD SHOULD TRAIN CALISTHENICS",
+    title: "Why Every Child Should Train Calisthenics",
     category: "Kids Fitness",
     excerpt:
       "Coordination, bone density, posture and confidence: what bodyweight training does for children aged 6 to 16, and why it is safer than most parents assume.",
@@ -254,7 +254,7 @@ The first session is free, and parents are welcome to watch it. [Get in touch](/
   {
     id: 4,
     slug: "calisthenics-classes-hyderabad-fees-timings",
-    title: "CALISTHENICS CLASSES IN HYDERABAD: FEES, TIMINGS & WHAT TO EXPECT",
+    title: "Calisthenics Classes in Hyderabad: Fees, Timings & What to Expect",
     category: "Education",
     excerpt:
       "What calisthenics classes actually cost in Hyderabad and Secunderabad in 2026, how batch timings work, and what happens in a first session.",
@@ -354,7 +354,7 @@ Book the free trial and movement assessment before you compare anything on price
   {
     id: 5,
     slug: "how-to-get-your-first-pull-up",
-    title: "HOW TO GET YOUR FIRST PULL-UP: A 12-WEEK PLAN",
+    title: "How to Get Your First Pull-Up: A 12-Week Plan",
     category: "Training Tips",
     excerpt:
       "The exact progression we use at Cali Terrain to take beginners from zero to a clean unassisted pull-up, with the four-phase plan and the mistakes that stall people.",
@@ -467,7 +467,7 @@ Next skill after this one: [the muscle-up progression guide](/blog/muscle-up-pro
   {
     id: 6,
     slug: "kids-calisthenics-classes-hyderabad",
-    title: "KIDS CALISTHENICS CLASSES IN HYDERABAD: A PARENT'S GUIDE",
+    title: "Kids Calisthenics Classes in Hyderabad: A Parent's Guide",
     category: "Kids Fitness",
     excerpt:
       "Ages, batch timings, safety, fees and what actually happens in a kids' calisthenics session in Secunderabad: everything a parent asks before the first class.",
@@ -563,7 +563,7 @@ More on the developmental side of this: [why every child should train calistheni
   {
     id: 7,
     slug: "calisthenics-vs-gym-which-is-better",
-    title: "CALISTHENICS VS GYM: WHICH IS ACTUALLY BETTER?",
+    title: "Calisthenics vs Gym: Which Is Actually Better?",
     category: "Education",
     excerpt:
       "An honest comparison of bodyweight training and weight training (strength, muscle, fat loss, cost, injury risk and time) and how to pick the right one for you.",
@@ -664,7 +664,7 @@ Our facility in Bowenpally, Secunderabad is a 10-zone indoor calisthenics gym wi
   {
     id: 8,
     slug: "muscle-up-progression-guide",
-    title: "MUSCLE-UP PROGRESSION: THE COMPLETE GUIDE",
+    title: "Muscle-Up Progression: The Complete Guide",
     category: "Skill Progressions",
     excerpt:
       "The strength benchmarks, the four-stage progression and the transition drill that separates people who get a muscle-up from people who keep almost getting one.",

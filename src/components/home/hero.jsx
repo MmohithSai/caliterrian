@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight, MapPin, MessageCircle } from "lucide-react";
-import { Eyebrow } from "./ui";
+import { Eyebrow, NoBreak } from "./ui";
 import { reveal, stagger } from "./anim";
 import { HERO } from "@/data/home";
 import { TOUR_CUES, TOUR_LENGTH } from "@/data/tourCues";
@@ -230,7 +230,7 @@ export function HeroSection({ onBookTrial }) {
               instead of six tall ones. */}
           <motion.h1 variants={reveal} className="ct-display mt-5 text-[clamp(2.5rem,min(8.6vh,11.5vw),5.5rem)]">
             <span className="block">{HERO.headline[0]}</span>
-            <span className="accent mt-2 block text-[1.75rem] leading-none sm:mt-0 sm:text-[1em] sm:leading-[0.92]">{HERO.headline[1]}</span>
+            <span className="accent mt-2 block text-[1.75rem] leading-none sm:mt-0 sm:text-[1em] sm:leading-[0.92]"><NoBreak>{HERO.headline[1]}</NoBreak></span>
           </motion.h1>
           <motion.p variants={reveal} className="ct-sub mt-6 hidden max-w-xl text-[0.9375rem] sm:block sm:text-base lg:text-lg">
             {HERO.sub}

@@ -27,7 +27,8 @@ Do them roughly in this order.
       character**: `SS Complex, 156/2, Sikh Rd, near DPS School, Diamond Point,
       Radha Swamy Colony, Bowenpally, Secunderabad, Telangana 500009` ·
       `+91 86884 58907`.
-- [ ] Hours: Mon–Fri 05:00–11:00 and 17:00–22:00. Closed Sat/Sun.
+- [ ] Hours: Mon–Fri 05:00–11:00 and 17:00–21:00. Closed Sat/Sun. (Must match
+      `src/data/site.js` → `HOURS`, which is what the site and its schema publish.)
 - [ ] Website: `https://caliterrain.in`
 - [ ] Upload 20+ photos (facility zones, coaches, kids batch, members training).
 - [ ] Post weekly — a transformation, a batch update, an offer.
@@ -74,19 +75,12 @@ Google cross-checks these. A conflicting address actively suppresses ranking.
 
 ## Two things on the site that need your decision
 
-**1. Unverified percentages.** These read as hard data but are marked as
-placeholders in the code:
-
-- `src/data/home.js` → `RESULTS.outcomes`: "83% achieved their first pull-up",
-  "67% unlocked a new skill within 6 months", "92% would recommend Caliterrain".
-- `src/pages/Transformations.jsx` → the blue stat band: "90% Achieve First
-  Pull-Up", "15kg Avg Weight Lost".
-
-I left them exactly as they were because changing published claims is your call.
-Invented statistics are the kind of thing that damages E-E-A-T if anyone checks,
-and they're the first thing a competitor would screenshot. Either replace them
-with numbers you can actually stand behind (a quick member survey would do it)
-or drop those blocks — say which and it's a five-minute change.
+**1. Headline figures (resolved in code, confirm the numbers).** The unverified
+percentages ("83% first pull-up", "90%", "15kg avg") are gone. The homepage
+Results section and the Hall of Fame page now show only the figures in
+`src/data/site.js`: `STATS` (500+ members trained, 9+ years) and `RATING`
+(4.9 from 137 Google reviews). Check those three against reality before launch
+and keep `RATING.count` in step with your Business Profile.
 
 **2. Weekend hours.** The site says closed Saturday and Sunday everywhere,
 including in the schema and in a blog post that explains the reasoning. If that

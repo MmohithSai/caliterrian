@@ -1,21 +1,56 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import PageHero from "@/components/PageHero";
 import PageBackdrop from "@/components/PageBackdrop";
+import ClosingCta from "@/components/ClosingCta";
+import { reveal, stagger } from "@/components/home/anim";
 import { BLOG_POSTS } from "@/data/blog";
-import { useScrollReveal } from "@/lib/useScrollReveal";
 
-const CATEGORIES = ["All", "Education", "Training Tips", "Kids Fitness", "Mobility", "Skill Progressions"];
+// Only categories that actually have posts, in first-seen order.
+const CATEGORIES = ["All", ...new Set(BLOG_POSTS.map((p) => p.category))];
 
-export default function Blog() {
+const monthYear = (iso) =>
+  new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+
+const CHIP = "min-h-11 border px-4 text-xs font-bold uppercase tracking-widest transition-colors duration-200";
+
+function Meta({ post }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 text-[11px] font-bold uppercase tracking-widest">
+      <span className="text-[#2E8DFF]">{post.category}</span>
+      <span className="font-medium text-[#9AA7B6]">
+        {monthYear(post.created_at)} · {post.readingTime}
+      </span>
+    </p>
+  );
+}
+
+function Cover({ post, className = "" }) {
+  return (
+    <div className={`ct-media !border-0 ${className}`}>
+      <img
+        src={post.cover_image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        width="1200"
+        height="675"
+        className="ct-media__img ct-media__img--zoom"
+      />
+    </div>
+  );
+}
+
+export default function Blog({ onBookTrial }) {
   const [filter, setFilter] = useState("All");
-  useScrollReveal();
-  const filtered = filter === "All" ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === filter);
+  const shown = filter === "All" ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === filter);
+  const [lead, ...rest] = shown;
 
   return (
-    <div className="relative isolate pt-24 min-h-screen bg-obsidian">
+    <div className="relative isolate min-h-screen bg-obsidian pt-24">
       <SEO title="Calisthenics Blog: Guides & Training Tips" description="Calisthenics guides from the Cali Terrain coaching team in Secunderabad: beginner programs, pull-up plans, kids fitness, and what classes in Hyderabad cost." path="/blog" />
       <PageBackdrop />
       <PageHero
@@ -25,47 +60,71 @@ export default function Blog() {
         sub="Calisthenics guides, training tips and fitness education from the Cali Terrain team."
       />
 
-      <div className="max-w-7xl mx-auto px-6 pt-10 pb-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="mx-auto max-w-7xl px-6 pb-24 pt-12">
+        <div role="group" aria-label="Filter articles" className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (
-            <button key={cat} onClick={() => setFilter(cat)} className={`text-xs font-bold uppercase tracking-widest px-4 py-2 border transition-colors duration-200 ${filter === cat ? "bg-[#2E8DFF] border-[#2E8DFF] text-white shadow-[0_0_18px_rgba(46,141,255,0.35)]" : "bg-transparent border-white/20 text-[#9AA7B6] hover:border-[#2E8DFF]/60 hover:text-white"}`}>{cat}</button>
+            <button
+              key={cat}
+              type="button"
+              aria-pressed={filter === cat}
+              onClick={() => setFilter(cat)}
+              className={`${CHIP} ${
+                filter === cat
+                  ? "border-[#2E8DFF] bg-[#2E8DFF]/15 text-white"
+                  : "border-white/20 text-[#9AA7B6] hover:border-[#2E8DFF]/60 hover:text-white"
+              }`}
+            >
+              {cat}
+            </button>
           ))}
         </div>
+
+        {/* Keyed by the filter, so a new set always mounts and animates in. */}
+        <motion.div key={filter} initial="hidden" animate="visible" variants={stagger} className="mt-10">
+          {/* Lead article: wide, image beside the copy */}
+          <motion.div variants={reveal}>
+            <Link to={`/blog/${lead.slug}`} className="ct-card group block overflow-hidden lg:grid lg:grid-cols-2">
+              <Cover post={lead} className="aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[380px]" />
+              <div className="flex flex-col justify-center p-6 sm:p-10">
+                <Meta post={lead} />
+                <h2 className="ct-display mt-4 text-4xl transition-colors duration-200 group-hover:text-[#6FB0FF] sm:text-5xl">{lead.title}</h2>
+                <p className="mt-4 text-base leading-relaxed text-[#9AA7B6]">{lead.excerpt}</p>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#2E8DFF]">
+                  Read Article <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          </motion.div>
+
+          {rest.length > 0 && (
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {rest.map((post) => (
+                <motion.div key={post.id} variants={reveal}>
+                  <Link to={`/blog/${post.slug}`} className="ct-card group flex h-full flex-col overflow-hidden">
+                    <Cover post={post} className="aspect-[16/9]" />
+                    <div className="flex flex-1 flex-col p-6">
+                      <Meta post={post} />
+                      <h2 className="mt-3 font-heading text-2xl leading-tight tracking-wide text-white transition-colors duration-200 group-hover:text-[#6FB0FF]">{post.title}</h2>
+                      <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#9AA7B6]">{post.excerpt}</p>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold uppercase tracking-widest text-[#2E8DFF]">
+                        Read Article <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </motion.div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
-        {filtered.length === 0 ? (
-          <p className="text-[#8A99AB] text-center py-20">No posts found.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((post, i) => (
-              <Link key={post.id} to={`/blog/${post.slug || post.id}`} className="group bg-[#131B25] border border-white/5 hover:border-[#2E8DFF]/40 overflow-hidden scroll-fade card-glow" style={{ transitionDelay: `${(i % 3) * 0.1}s` }}>
-                <div className="aspect-[16/9] overflow-hidden bg-[#1A2230]">
-                  {post.cover_image ? (
-                    <img src={post.cover_image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" onError={(e) => { e.target.style.display = "none"; }} />
-                  ) : (
-                    <div className="w-full h-full bg-[#1A2230] flex items-center justify-center">
-                      <span className="font-heading text-4xl text-white/10">{post.category?.[0]}</span>
-                    </div>
-                  )}
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#2E8DFF]">{post.category}</span>
-                    <div className="flex items-center gap-1 text-[#5C6B7C] text-xs">
-                      <Calendar className="w-3 h-3" />
-                      {new Date(post.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}
-                    </div>
-                  </div>
-                  <h2 className="font-heading text-xl text-white tracking-wide mb-2 group-hover:text-[#2E8DFF] transition-colors duration-200">{post.title}</h2>
-                  <p className="text-[#8A99AB] text-sm leading-relaxed mb-4 line-clamp-3">{post.excerpt}</p>
-                  <span className="text-[#2E8DFF] text-xs font-bold uppercase tracking-widest flex items-center gap-1">Read More <ArrowRight className="w-3 h-3" /></span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
+      <ClosingCta
+        eyebrow="Off The Page"
+        lines={["Reading Is Good.", "Training Is Better."]}
+        sub="Book a free trial and put the theory on the bar, with a coach watching your form."
+        onBookTrial={onBookTrial}
+        track="blog_closing"
+      />
     </div>
   );
 }

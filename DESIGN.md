@@ -35,12 +35,17 @@ Rules: blue glow is an accent (shadows, 1px ticks, node rings), never a wash. Go
 - `.ct-node` / `.ct-skill` — skill-tree nodes with mastered/in-progress/available/locked states.
 - `.ct-connector` — gradient hairlines joining stages (connectors, not grids).
 - `.ct-ring` — conic-gradient progress rings.
-- Buttons: sharp corners (`--radius: 2px` globally), primary blue with glow shadow, `.kinetic-button` sheen sweep.
+- Buttons: sharp corners (`--radius: 2px` globally), primary blue with glow shadow and a light sweep on hover.
+- `ClosingCta` — the one closing band every inner page ends on (deep field, blue light from above, two-tone heading, trial + WhatsApp).
+- `Modal` — native `<dialog>` shell for every pop-up (trial booking, spin wheel, gallery lightbox, video players).
+- `ProofLines` — verified figures set as display type, one claim per line. No percentage rings, no metric tiles.
+- `.ct-input` / `.ct-label` — form fields; 16px on phones so iOS does not zoom on focus.
 
 ## Motion
 
 - Lenis smooth scroll + GSAP (journey timeline, 3D gallery focus transitions) + framer-motion + React Bits (SplitText, CountUp, SpotlightCard, Magnet, GlareHover, ClickSpark, Particles, DotGrid, ElectricBorder, ShinyText, FuzzyText).
-- Atmosphere layers: Particles (cursor-parallax blue specks) behind every PageHero band; interactive DotGrid (proximity glow + inertia scatter + click ripple) behind plain sections (Contact, Blog grid, Coaches/Transformations/Pricing closing bands, Programs blue banner). ElectricBorder is reserved for offer/reward moments only.
+- Lenis runs on mouse/trackpad devices only (`src/lib/smoothScroll.js`); touch and reduced-motion keep native scrolling.
+- Atmosphere layers: Particles (cursor-parallax blue specks) behind every PageHero band; interactive DotGrid (proximity glow + inertia scatter + click ripple) as the fixed backdrop of every inner page (`PageBackdrop`). ElectricBorder is reserved for offer/reward moments only. No flat blue bands: blue is light and accent, never a wash.
 - House easing: `cubic-bezier(0.22, 1, 0.36, 1)` (ease-out-quint family). Durations 220–800ms.
 - Scroll reveals: `.scroll-fade` rise-and-fade with staggered delays.
 - Every animation has a `prefers-reduced-motion: reduce` fallback. This is non-negotiable.

@@ -152,9 +152,9 @@ export function JourneySection() {
             <svg className="journey-line" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="journeyLineGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#2F80FF" stopOpacity="0" />
-                  <stop offset="0.06" stopColor="#2F80FF" />
-                  <stop offset="0.78" stopColor="#2F80FF" />
+                  <stop offset="0" stopColor="#2E8DFF" stopOpacity="0" />
+                  <stop offset="0.06" stopColor="#2E8DFF" />
+                  <stop offset="0.78" stopColor="#2E8DFF" />
                   <stop offset="0.9" stopColor="#F2B84B" />
                   <stop offset="1" stopColor="#F2B84B" stopOpacity="0.25" />
                 </linearGradient>

@@ -1,43 +1,67 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapPin, Phone, ChevronRight, Send } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, MapPin, Phone, Send } from "lucide-react";
 import { InstagramIcon as Instagram, WhatsAppIcon as WhatsApp } from "@/components/icons";
-import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import PageHero from "@/components/PageHero";
 import PageBackdrop from "@/components/PageBackdrop";
+import { Heading, MapEmbed } from "@/components/home/ui";
+import { reveal, stagger, vpOnce } from "@/components/home/anim";
 import { submitAndOpenWhatsApp } from "@/lib/leads";
-import { NAP, SOCIAL, telLink, waLink } from "@/data/site";
+import { HOURS, NAP, SOCIAL, telLink, waLink } from "@/data/site";
 import { trackFormSubmit, trackWhatsApp, trackCall } from "@/lib/analytics";
 
-const WA_LINK = waLink("Hi, I would like to know more about Cali Terrain.");
 const PROGRAMS = ["Adult Calisthenics", "Kids Calisthenics", "Weight Loss", "Bodyweight Strength", "Functional Fitness", "Mobility & Flexibility", "Beginner Program", "Handstand & Skill Training", "Personal Coaching", "Group Training", "Other"];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-};
-
-const stagger = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
-};
+// The three direct lines. Brand colours stay on the icon tile only; the rows
+// themselves share one surface so the list reads as a single element.
+const CHANNELS = [
+  {
+    id: "whatsapp",
+    href: waLink("Hi, I would like to know more about Cali Terrain."),
+    external: true,
+    icon: WhatsApp,
+    tile: "bg-[#25D366] text-[#04101F]",
+    title: "Chat on WhatsApp",
+    subtitle: "Fastest response: we reply within minutes",
+    onTrack: () => trackWhatsApp("contact"),
+  },
+  {
+    id: "phone",
+    href: telLink(),
+    icon: Phone,
+    tile: "bg-[#2E8DFF] text-[#04101F]",
+    title: NAP.phoneDisplay,
+    subtitle: "Call us directly during training hours",
+    onTrack: () => trackCall("contact"),
+  },
+  {
+    id: "instagram",
+    href: SOCIAL.instagram,
+    external: true,
+    icon: Instagram,
+    tile: "bg-[linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)] text-white",
+    title: SOCIAL.instagramHandle,
+    subtitle: "Follow for daily training content",
+  },
+];
 
 export default function Contact({ onBookTrial }) {
   const [form, setForm] = useState({ name: "", phone: "", age: "", fitness_goal: "", interested_program: "", message: "", company: "" });
   const [submitting, setSubmitting] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  // `required` + `pattern` on the fields do the validation; the browser shows
+  // the message beside the field and blocks the submit.
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.phone) { toast.error("Please fill your name and phone"); return; }
+    const { company, fitness_goal, interested_program, ...rest } = form;
+    if (company) return; // honeypot: bots fill the hidden field
     setSubmitting(true);
     trackFormSubmit("contact");
     trackWhatsApp("contact_form");
-    const { company, fitness_goal, interested_program, ...rest } = form;
-    if (company) return; // honeypot: bots fill the hidden field
     await submitAndOpenWhatsApp(
       "Contact",
       { ...rest, goal: fitness_goal, program: interested_program },
@@ -53,47 +77,8 @@ export default function Contact({ onBookTrial }) {
     setSubmitting(false); // back button may restore this page from bfcache
   };
 
-  const contactCards = [
-    {
-      id: "whatsapp",
-      href: WA_LINK,
-      icon: <WhatsApp className="w-5 h-5 text-white" />,
-      iconBg: "bg-[#25D366]",
-      borderColor: "border-[#25D366]/30 hover:border-[#25D366]",
-      bgStyle: { background: "linear-gradient(135deg, rgba(37,211,102,0.08), rgba(37,211,102,0.02))" },
-      title: "Chat on WhatsApp",
-      subtitle: "Fastest response: we reply within minutes",
-      glow: "rgba(37,211,102,0.15)",
-      onTrack: () => trackWhatsApp("contact"),
-    },
-    {
-      id: "phone",
-      href: telLink(),
-      icon: <Phone className="w-5 h-5 text-white" />,
-      iconBg: "bg-[#2E8DFF]",
-      borderColor: "border-[#2E8DFF]/30 hover:border-[#2E8DFF]",
-      bgStyle: { background: "linear-gradient(135deg, rgba(46,141,255,0.08), rgba(46,141,255,0.02))" },
-      title: NAP.phoneDisplay,
-      subtitle: "Call us directly during training hours",
-      glow: "rgba(46,141,255,0.15)",
-      onTrack: () => trackCall("contact"),
-    },
-    {
-      id: "instagram",
-      href: SOCIAL.instagram,
-      icon: <Instagram className="w-5 h-5 text-white" />,
-      iconBg: "",
-      iconGradient: "linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)",
-      borderColor: "border-white/10 hover:border-[#e6683c]/50",
-      bgStyle: { background: "linear-gradient(135deg, rgba(240,148,51,0.06), rgba(188,24,136,0.06))" },
-      title: SOCIAL.instagramHandle,
-      subtitle: "Follow for daily training content",
-      glow: "rgba(225,48,108,0.12)",
-    },
-  ];
-
   return (
-    <div className="relative isolate pt-24 min-h-screen bg-obsidian">
+    <div className="relative isolate min-h-screen bg-obsidian pt-24">
       <SEO type="gym" title="Contact Cali Terrain: Calisthenics Gym in Bowenpally" description="Visit our calisthenics gym on Sikh Road near DPS School, Diamond Point, Bowenpally, Secunderabad. Call +91 86884 58907. One-hour batches Mon–Fri, 5–11 AM and 5–9 PM (5–6 PM kids only)." path="/contact" />
       <PageBackdrop />
 
@@ -104,177 +89,148 @@ export default function Contact({ onBookTrial }) {
         sub="Have questions? Want to book a trial? We're here to help."
       />
 
-      <div className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          {/* Contact Info */}
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-          >
-            <motion.h2 variants={fadeUp} className="font-heading text-3xl text-white tracking-wide mb-3">FIND US</motion.h2>
-            <motion.p variants={fadeUp} className="text-[#9AA7B6] text-sm leading-relaxed mb-8 max-w-prose">
+      <div className="mx-auto max-w-7xl px-6 py-20 sm:py-24">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
+          {/* Find us */}
+          <motion.div variants={stagger} initial="hidden" whileInView="visible" viewport={vpOnce}>
+            <Heading lines={["Find", "Us."]} size="text-4xl sm:text-5xl" />
+            <motion.p variants={reveal} className="ct-sub mt-5 text-sm">
               Our calisthenics gym is on Sikh Road near DPS School at Diamond Point,
               Bowenpally, about five minutes from Paradise Circle and easy to reach from
               Trimulgherry, Marredpally, Alwal, Karkhana and Begumpet. One-hour batches
               run Monday to Friday, 5:00&nbsp;AM–11:00&nbsp;AM and 5:00&nbsp;PM–9:00&nbsp;PM
               (5:00–6:00&nbsp;PM is a kids-only batch).
             </motion.p>
-            <motion.div variants={stagger} className="flex flex-col gap-4 mb-10">
-              {contactCards.map((card) => (
-                <motion.a
-                  key={card.id}
-                  variants={fadeUp}
-                  href={card.href}
-                  onClick={card.onTrack}
-                  target={card.id !== "phone" ? "_blank" : undefined}
-                  rel={card.id !== "phone" ? "noopener noreferrer" : undefined}
-                  className={`contact-link-card group flex items-center gap-4 border ${card.borderColor} p-4 transition-all duration-280`}
-                  style={card.bgStyle}
-                  whileHover={{ x: 6, boxShadow: `0 8px 30px ${card.glow}` }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <div
-                    className={`w-11 h-11 ${card.iconBg} flex items-center justify-center flex-shrink-0 transition-transform duration-280 group-hover:scale-110`}
-                    style={card.iconGradient ? { background: card.iconGradient } : undefined}
+
+            <motion.ul variants={reveal} className="mt-8 divide-y divide-[#1E2A38] border border-[#1E2A38] bg-[#131B25]">
+              {CHANNELS.map(({ id, href, external, icon: Icon, tile, title, subtitle, onTrack }) => (
+                <li key={id}>
+                  <a
+                    href={href}
+                    onClick={onTrack}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="group flex items-center gap-4 p-4 transition-colors duration-200 hover:bg-[#18222E]"
                   >
-                    {card.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-white font-bold text-sm group-hover:text-[#2E8DFF] transition-colors duration-200">{card.title}</p>
-                    <p className="text-[#8A99AB] text-xs">{card.subtitle}</p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-[#5C6B7C] transition-all duration-200 group-hover:text-[#2E8DFF] group-hover:translate-x-1 flex-shrink-0" />
-                </motion.a>
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center ${tile}`}>
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-white transition-colors duration-200 group-hover:text-[#6FB0FF]">{title}</span>
+                      <span className="block text-xs text-[#9AA7B6]">{subtitle}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[#9AA7B6] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#2E8DFF]" aria-hidden="true" />
+                  </a>
+                </li>
               ))}
-            </motion.div>
+            </motion.ul>
 
-            {/* Address */}
-            <motion.div
-              variants={fadeUp}
-              className="flex gap-3 mb-10 bg-[#131B25] border border-white/5 p-5 hover:border-white/15 transition-colors duration-200"
-              whileHover={{ borderColor: "rgba(46,141,255,0.2)" }}
-            >
-              <MapPin className="w-5 h-5 text-[#2E8DFF] mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-white font-bold text-sm mb-1">{NAP.name}</p>
-                <p className="text-[#9AA7B6] text-sm leading-relaxed">
-                  {NAP.addressLines.map((line, i) => (
-                    <span key={i}>{line}{i < NAP.addressLines.length - 1 && <br />}</span>
-                  ))}
-                </p>
+            {/* Address + hours: the two facts people come to this page for */}
+            <motion.dl variants={reveal} className="mt-6 grid gap-px border border-[#1E2A38] bg-[#1E2A38] sm:grid-cols-2">
+              <div className="flex gap-3 bg-[#131B25] p-5">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#2E8DFF]" aria-hidden="true" />
+                <div>
+                  <dt className="text-sm font-bold text-white">{NAP.name}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-[#9AA7B6]">
+                    {NAP.addressLines.map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </dd>
+                </div>
               </div>
+              <div className="flex gap-3 bg-[#131B25] p-5">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#2E8DFF]" aria-hidden="true" />
+                <div>
+                  <dt className="text-sm font-bold text-white">Open {HOURS.days}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-[#9AA7B6]">
+                    <span className="block">Morning {HOURS.morning}</span>
+                    <span className="block">Evening {HOURS.evening}</span>
+                    <span className="mt-1 block text-xs">One-hour batches · 5–6 PM is kids only</span>
+                  </dd>
+                </div>
+              </div>
+            </motion.dl>
+
+            <motion.div variants={reveal} className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={onBookTrial} className="btn-primary justify-center text-sm">
+                Book Free Trial <ArrowRight className="h-4 w-4" />
+              </button>
+              <a href={NAP.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary justify-center text-sm">
+                <MapPin className="h-4 w-4" /> Get Directions
+              </a>
             </motion.div>
 
-            {/* Book Trial CTA */}
-            <motion.button
-              variants={fadeUp}
-              onClick={onBookTrial}
-              className="btn-primary text-sm w-full justify-center"
-              whileHover={{ scale: 1.02, boxShadow: "0 0 35px rgba(46,141,255,0.4)" }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Book Free Trial <ChevronRight className="w-4 h-4" />
-            </motion.button>
-
-            {/* Map */}
-            <motion.div
-              variants={fadeUp}
-              className="mt-8 border border-white/10 overflow-hidden hover:border-white/20 transition-colors duration-300"
-            >
-              <iframe src={NAP.mapEmbed} width="100%" height="280" style={{ border: 0, filter: "invert(90%) hue-rotate(180deg)" }} allowFullScreen="" loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Cali Terrain Location" />
+            <motion.div variants={reveal} className="mt-8">
+              <MapEmbed />
             </motion.div>
           </motion.div>
 
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-          >
-            <h2 className="font-heading text-3xl text-white tracking-wide mb-8">SEND US A MESSAGE</h2>
-            <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Message form */}
+          <motion.div variants={stagger} initial="hidden" whileInView="visible" viewport={vpOnce}>
+            <Heading lines={["Send Us", "A Message."]} size="text-4xl sm:text-5xl" />
+            <motion.p variants={reveal} className="ct-sub mt-5 text-sm">
+              Fill this in and the last step opens WhatsApp with your message ready to send.
+            </motion.p>
+            <motion.form variants={reveal} onSubmit={handleSubmit} className="mt-8 space-y-5">
               {/* Honeypot: hidden from humans, bots fill it → silently rejected server-side */}
               <input
                 type="text" name="company" value={form.company} onChange={handleChange}
                 tabIndex={-1} autoComplete="off" aria-hidden="true"
                 className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="form-field-group">
-                  <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Name *</label>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="ct-label">Name *</label>
                   <input
-                    type="text" name="name" value={form.name} onChange={handleChange} required
-                    placeholder="Your full name"
-                    onFocus={() => setFocusedField("name")}
-                    onBlur={() => setFocusedField(null)}
-                    className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none placeholder-[#5C6B7C] transition-all duration-200 ${focusedField === "name" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
+                    id="contact-name" type="text" name="name" value={form.name} onChange={handleChange} required
+                    autoComplete="name" placeholder="Your full name" className="ct-input"
                   />
                 </div>
-                <div className="form-field-group">
-                  <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Phone *</label>
+                <div>
+                  <label htmlFor="contact-phone" className="ct-label">Phone *</label>
                   <input
-                    type="tel" name="phone" value={form.phone} onChange={handleChange} required
-                    placeholder="Your mobile number"
-                    onFocus={() => setFocusedField("phone")}
-                    onBlur={() => setFocusedField(null)}
-                    className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none placeholder-[#5C6B7C] transition-all duration-200 ${focusedField === "phone" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
+                    id="contact-phone" type="tel" name="phone" value={form.phone} onChange={handleChange} required
+                    autoComplete="tel" inputMode="tel" pattern="\+?[\d\s\-]{7,15}"
+                    title="Enter a valid phone number, digits only"
+                    placeholder="Your mobile number" className="ct-input"
                   />
                 </div>
               </div>
-              <div className="form-field-group">
-                <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Age</label>
+              <div>
+                <label htmlFor="contact-age" className="ct-label">Age</label>
                 <input
-                  type="text" name="age" value={form.age} onChange={handleChange}
-                  placeholder="Your age"
-                  onFocus={() => setFocusedField("age")}
-                  onBlur={() => setFocusedField(null)}
-                  className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none placeholder-[#5C6B7C] transition-all duration-200 ${focusedField === "age" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
+                  id="contact-age" type="text" name="age" value={form.age} onChange={handleChange}
+                  inputMode="numeric" maxLength={3} placeholder="Your age" className="ct-input"
                 />
               </div>
-              <div className="form-field-group">
-                <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Fitness Goal</label>
+              <div>
+                <label htmlFor="contact-goal" className="ct-label">Fitness Goal</label>
                 <input
-                  type="text" name="fitness_goal" value={form.fitness_goal} onChange={handleChange}
-                  placeholder="e.g. Lose weight, build strength..."
-                  onFocus={() => setFocusedField("fitness_goal")}
-                  onBlur={() => setFocusedField(null)}
-                  className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none placeholder-[#5C6B7C] transition-all duration-200 ${focusedField === "fitness_goal" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
+                  id="contact-goal" type="text" name="fitness_goal" value={form.fitness_goal} onChange={handleChange}
+                  placeholder="e.g. Lose weight, build strength..." className="ct-input"
                 />
               </div>
-              <div className="form-field-group">
-                <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Interested Program</label>
-                <select
-                  name="interested_program" value={form.interested_program} onChange={handleChange}
-                  onFocus={() => setFocusedField("program")}
-                  onBlur={() => setFocusedField(null)}
-                  className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none transition-all duration-200 ${focusedField === "program" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
-                >
+              <div>
+                <label htmlFor="contact-program" className="ct-label">Interested Program</label>
+                <select id="contact-program" name="interested_program" value={form.interested_program} onChange={handleChange} className="ct-input">
                   <option value="">Select a program</option>
                   {PROGRAMS.map((p) => (<option key={p} value={p}>{p}</option>))}
                 </select>
               </div>
-              <div className="form-field-group">
-                <label className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1.5 block">Message</label>
+              <div>
+                <label htmlFor="contact-message" className="ct-label">Message</label>
                 <textarea
-                  name="message" value={form.message} onChange={handleChange} rows={4}
-                  placeholder="Any other questions..."
-                  onFocus={() => setFocusedField("message")}
-                  onBlur={() => setFocusedField(null)}
-                  className={`contact-input w-full bg-[#1A2230] border text-white px-4 py-3 text-sm outline-none resize-none placeholder-[#5C6B7C] transition-all duration-200 ${focusedField === "message" ? "border-[#2E8DFF] shadow-[0_0_12px_rgba(46,141,255,0.15)]" : "border-white/10"}`}
+                  id="contact-message" name="message" value={form.message} onChange={handleChange} rows={4}
+                  placeholder="Any other questions..." className="ct-input resize-none"
                 />
               </div>
-              <motion.button
-                type="submit"
-                disabled={submitting}
-                className="btn-primary text-sm w-full justify-center"
-                whileHover={{ scale: 1.02, boxShadow: "0 0 35px rgba(46,141,255,0.4)" }}
-                whileTap={{ scale: 0.97 }}
-              >
-                {submitting ? "Opening WhatsApp..." : "Send Message"} {!submitting && <Send className="w-4 h-4" />}
-              </motion.button>
-            </form>
+              <button type="submit" disabled={submitting} className="btn-primary w-full justify-center text-sm">
+                {submitting ? "Opening WhatsApp..." : "Send Message"} {!submitting && <Send className="h-4 w-4" />}
+              </button>
+              <p className="text-xs leading-relaxed text-[#8A99AB]">
+                We use these details only to reply to you.{" "}
+                <Link to="/privacy" className="text-[#9AA7B6] underline underline-offset-2 hover:text-white">Privacy</Link>
+              </p>
+            </motion.form>
           </motion.div>
         </div>
       </div>

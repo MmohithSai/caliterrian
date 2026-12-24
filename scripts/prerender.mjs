@@ -42,6 +42,11 @@ for (const page of pages) {
     found++;
   }
 
+  // Every <li> must directly follow <ul>, <ol> or </li>. An orphan <li> is
+  // invalid HTML and makes numbered lists carry on from the one before.
+  const orphan = body.match(/<(?!ul\b|ol\b|\/li>)[^>]*>\s*<li\b/i);
+  if (orphan) throw new Error(`prerender ${page.path}: <li> outside a list near "${orphan[0].slice(0, 80)}"`);
+
   // Function replacers: the rendered markup can legitimately contain `$&`.
   const html = template
     .replace(SEO_RE, () => head)

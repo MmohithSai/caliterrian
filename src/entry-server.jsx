@@ -20,6 +20,7 @@ export const ROUTES = [
   { path: "/gallery", priority: "0.6" },
   { path: "/contact", priority: "0.8" },
   { path: "/blog", priority: "0.7" },
+  { path: "/privacy", priority: "0.3" },
   ...BLOG_POSTS.map((p) => ({
     path: `/blog/${p.slug}`,
     lastmod: p.updated_at || p.created_at,

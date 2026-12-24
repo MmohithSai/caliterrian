@@ -1,9 +1,52 @@
 import { Link } from "react-router-dom";
-import { MapPin, Phone, ChevronRight } from "lucide-react";
+import { Clock, MapPin, Phone, ChevronRight } from "lucide-react";
 import { InstagramIcon as Instagram, WhatsAppIcon as WhatsApp } from "@/components/icons";
 import ShinyText from "@/components/reactbits/ShinyText";
-import { NAP, SOCIAL, telLink, waLink } from "@/data/site";
+import { HOURS, NAP, SOCIAL, telLink, waLink } from "@/data/site";
 import { trackWhatsApp, trackCall } from "@/lib/analytics";
+
+const PROGRAM_LINKS = [
+  { label: "Adult Calisthenics", to: "/programs#adult-calisthenics" },
+  { label: "Kids Calisthenics (6–16)", to: "/programs#kids-calisthenics" },
+  { label: "Beginner Program", to: "/programs#beginner-program" },
+  { label: "Weight Loss", to: "/programs#weight-loss" },
+  { label: "Handstand & Skills", to: "/programs#handstand-skills" },
+  { label: "Personal Coaching", to: "/programs#personal-coaching" },
+];
+
+const COMPANY_LINKS = [
+  { label: "Programs", to: "/programs" },
+  { label: "Our Coaches", to: "/coaches" },
+  { label: "Hall of Fame", to: "/transformations" },
+  { label: "Pricing", to: "/pricing" },
+  { label: "Gallery", to: "/gallery" },
+  { label: "Blog", to: "/blog" },
+  { label: "Contact", to: "/contact" },
+  { label: "Privacy", to: "/privacy" },
+];
+
+// Phone: 44px rows (tap targets). Desktop: compact rows with a hover nudge.
+function LinkColumn({ title, links }) {
+  return (
+    <nav aria-label={title}>
+      <h3 className="font-heading text-xl text-white tracking-wide mb-2 sm:mb-4">{title.toUpperCase()}</h3>
+      <ul className="sm:space-y-2">
+        {links.map((link) => (
+          <li key={link.to}>
+            <Link
+              to={link.to}
+              className="footer-link flex min-h-11 items-center text-sm text-[#8A99AB] transition-[color,transform] duration-200 hover:translate-x-1 hover:text-[#2E8DFF] sm:inline-block sm:min-h-0"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+const SOCIAL_BTN = "footer-social-btn flex h-11 w-11 items-center justify-center rounded-full border transition-[background-color,color,transform,box-shadow] duration-200 hover:scale-110 motion-reduce:hover:scale-100";
 
 export default function Footer() {
   return (
@@ -14,38 +57,46 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <h2 className="font-heading text-3xl text-white tracking-wider mb-4">CALI TERRAIN</h2>
-            <p className="text-[#8A99AB] text-sm leading-relaxed max-w-md mb-4">
+            <p className="text-[#9AA7B6] text-sm leading-relaxed max-w-md mb-4">
               Calisthenics gym in Bowenpally, Secunderabad, Hyderabad, a 10-zone indoor
               facility for coached bodyweight training. Kids and adult batches, skill
               coaching and personal training, Monday to Friday.
             </p>
-            <p className="text-[#5C6B7C] text-xs leading-relaxed max-w-md mb-6">
+            <p className="text-[#8A99AB] text-xs leading-relaxed max-w-md mb-6">
               Serving Bowenpally, Diamond Point, Trimulgherry, Marredpally, Alwal,
               Kompally, Begumpet, Paradise, Karkhana and Sainikpuri.
             </p>
             <div className="flex items-start gap-3 mb-4">
-              <MapPin className="w-4 h-4 text-[#2E8DFF] mt-0.5 flex-shrink-0" />
+              <MapPin className="w-4 h-4 text-[#2E8DFF] mt-0.5 flex-shrink-0" aria-hidden="true" />
               <p className="text-[#9AA7B6] text-sm leading-relaxed">
                 {NAP.addressLines.map((line, i) => (
                   <span key={i}>{line}{i < NAP.addressLines.length - 1 && <br />}</span>
                 ))}
               </p>
             </div>
+            <div className="flex items-start gap-3 mb-4">
+              <Clock className="w-4 h-4 text-[#2E8DFF] mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <p className="text-[#9AA7B6] text-sm leading-relaxed">
+                {HOURS.days}<br />
+                {HOURS.morning} · {HOURS.evening}
+              </p>
+            </div>
             <div className="flex items-center gap-3 mb-4">
-              <Phone className="w-4 h-4 text-[#2E8DFF] flex-shrink-0" />
-              <a href={telLink()} onClick={() => trackCall("footer")} className="text-[#9AA7B6] text-sm hover:text-white transition-colors">
+              <Phone className="w-4 h-4 text-[#2E8DFF] flex-shrink-0" aria-hidden="true" />
+              <a href={telLink()} onClick={() => trackCall("footer")} className="flex min-h-11 items-center text-[#9AA7B6] text-sm hover:text-white transition-colors sm:min-h-0">
                 {NAP.phoneDisplay}
               </a>
             </div>
 
-            {/* Social Icons Row */}
+            {/* Social row */}
             <div className="flex items-center gap-3 mt-6">
               <a
                 href={waLink("Hi, I want to know more about Cali Terrain.")}
                 onClick={() => trackWhatsApp("footer")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="footer-social-btn flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366]/15 border border-[#25D366]/25 text-[#25D366] transition-all duration-250 hover:bg-[#25D366] hover:text-white hover:scale-110 hover:shadow-[0_0_18px_rgba(37,211,102,0.35)]"
+                className={`${SOCIAL_BTN} bg-[#25D366]/15 border-[#25D366]/25 text-[#25D366] hover:bg-[#25D366] hover:text-white hover:shadow-[0_0_18px_rgba(37,211,102,0.35)]`}
+                aria-label="WhatsApp"
                 title="WhatsApp"
               >
                 <WhatsApp className="w-[18px] h-[18px]" />
@@ -56,7 +107,8 @@ export default function Footer() {
                 href={SOCIAL.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="footer-social-btn ig-btn flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-[#e6683c] transition-all duration-250 hover:scale-110 hover:shadow-[0_0_18px_rgba(225,48,108,0.3)]"
+                className={`${SOCIAL_BTN} ig-btn border-white/15 text-[#e6683c] hover:shadow-[0_0_18px_rgba(225,48,108,0.3)]`}
+                aria-label="Instagram"
                 title="Instagram"
               >
                 <Instagram className="w-[18px] h-[18px]" />
@@ -64,64 +116,28 @@ export default function Footer() {
               <a
                 href={telLink()}
                 onClick={() => trackCall("footer")}
-                className="footer-social-btn flex h-10 w-10 items-center justify-center rounded-full bg-[#2E8DFF]/10 border border-[#2E8DFF]/25 text-[#2E8DFF] transition-all duration-250 hover:bg-[#2E8DFF] hover:text-white hover:scale-110 hover:shadow-[0_0_18px_rgba(46,141,255,0.35)]"
-                title="Call Us"
+                className={`${SOCIAL_BTN} bg-[#2E8DFF]/10 border-[#2E8DFF]/25 text-[#2E8DFF] hover:bg-[#2E8DFF] hover:text-white hover:shadow-[0_0_18px_rgba(46,141,255,0.35)]`}
+                aria-label="Call us"
+                title="Call us"
               >
                 <Phone className="w-[18px] h-[18px]" />
               </a>
             </div>
           </div>
 
-          {/* Programs Links */}
-          <div>
-            <h3 className="font-heading text-xl text-white tracking-wide mb-4">PROGRAMS</h3>
-            <ul className="space-y-2">
-              {[
-                { label: "Adult Calisthenics", to: "/programs#adult-calisthenics" },
-                { label: "Kids Calisthenics (6–16)", to: "/programs#kids-calisthenics" },
-                { label: "Beginner Program", to: "/programs#beginner-program" },
-                { label: "Weight Loss", to: "/programs#weight-loss" },
-                { label: "Handstand & Skills", to: "/programs#handstand-skills" },
-                { label: "Personal Coaching", to: "/programs#personal-coaching" },
-              ].map((p) => (
-                <li key={p.to}>
-                  <Link to={p.to} className="footer-link text-[#8A99AB] text-sm hover:text-[#2E8DFF] transition-all duration-200 hover:translate-x-1 inline-block">
-                    {p.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Company Links */}
-          <div>
-            <h3 className="font-heading text-xl text-white tracking-wide mb-4">COMPANY</h3>
-            <ul className="space-y-2">
-              {[
-                { label: "Programs", to: "/programs" },
-                { label: "Our Coaches", to: "/coaches" },
-                { label: "Hall of Fame", to: "/transformations" },
-                { label: "Pricing", to: "/pricing" },
-                { label: "Gallery", to: "/gallery" },
-                { label: "Blog", to: "/blog" },
-                { label: "Contact", to: "/contact" },
-              ].map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="footer-link text-[#8A99AB] text-sm hover:text-[#2E8DFF] transition-all duration-200 hover:translate-x-1 inline-block">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Link columns: side by side on phones, own grid columns from md up */}
+          <div className="grid grid-cols-2 gap-8 md:contents">
+            <LinkColumn title="Programs" links={PROGRAM_LINKS} />
+            <LinkColumn title="Company" links={COMPANY_LINKS} />
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      {/* Bottom padding clears the phone action bar (--ct-bar, 0 on sm+) */}
+      {/* Bottom bar. Bottom padding clears the phone action bar (--ct-bar, 0 on
+          sm+); right padding clears the floating WhatsApp + chat stack. */}
       <div className="border-t border-white/5 pt-6 pb-[calc(1.5rem+var(--ct-bar))]">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-[#5C6B7C] text-xs">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 sm:pr-24">
+          <p className="text-[#8A99AB] text-xs">
             © {new Date().getFullYear()} Cali Terrain. All rights reserved.
           </p>
           <a
@@ -129,7 +145,7 @@ export default function Footer() {
             onClick={() => trackWhatsApp("footer")}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#2E8DFF] text-xs font-bold uppercase tracking-widest flex items-center gap-1 hover:underline transition-all duration-200 hover:gap-2"
+            className="flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-widest text-[#2E8DFF] transition-[gap] duration-200 hover:gap-2 hover:underline"
           >
             {/* React Bits ShinyText: periodic light sweep keeps the CTA alive */}
             <ShinyText text="Book Free Trial" speed={2.2} delay={3} /> <ChevronRight className="w-3 h-3" />

@@ -1,38 +1,37 @@
-// Shared primitives for the 2026 homepage redesign — image-first.
-import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useScroll, useTransform } from "framer-motion";
-import { ImageIcon } from "lucide-react";
+// Shared primitives for the 2026 redesign — image-first. Used by the homepage
+// sections and by every inner page.
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { ChevronDown, ImageIcon, MapPin } from "lucide-react";
 import { reveal, stagger, vpOnce } from "./anim";
-import { lowPower } from "@/lib/device";
+import { coarsePointer, lowPower, useClientValue } from "@/lib/device";
+import { NAP } from "@/data/site";
 
-// ── Animated outcome ring ─────────────────────────────────────────────────
-// Counts up the number and fills the conic `.ct-ring` in sync when scrolled
-// into view. `value` is a 0–100 percentage.
-export function StatRing({ value, suffix = "", label, size = "h-28 w-28", text = "text-3xl" }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const [display, setDisplay] = useState(0);
+// ── Hyphenated words ("Pull-Up") must not split across lines in display type ─
+export function NoBreak({ children }) {
+  return String(children)
+    .split(/(\S+-\S+)/)
+    .map((t, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{t}</span> : t));
+}
 
-  useEffect(() => {
-    if (!inView) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    // duration 0 jumps straight to the value via the async onUpdate callback,
-    // which keeps setState out of the effect body (react-hooks/set-state-in-effect).
-    const controls = animate(0, value, {
-      duration: reduce ? 0 : 1.4,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => setDisplay(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, value]);
-
+// ── Proof lines ───────────────────────────────────────────────────────────
+// Verified figures set as display type, one claim per line, so proof reads as
+// a statement instead of a row of metric tiles.
+export function ProofLines({ items, className = "" }) {
   return (
-    <div ref={ref} className="flex flex-col items-center text-center">
-      <span className={`ct-ring relative grid ${size} place-items-center`} style={{ "--p": `${display}%` }}>
-        <span className={`font-heading ${text} text-white`}>{display}{suffix}</span>
-      </span>
-      {label && <p className="mt-3 max-w-[12rem] text-sm leading-snug text-[#9AA7B6]">{label}</p>}
-    </div>
+    <motion.ul
+      initial="hidden"
+      whileInView="visible"
+      viewport={vpOnce}
+      variants={stagger}
+      className={`ct-display space-y-3 text-4xl sm:text-5xl ${className}`}
+    >
+      {items.map((s) => (
+        <motion.li key={s.label} variants={reveal}>
+          <span className="accent tnum">{s.value}</span> {s.label}
+        </motion.li>
+      ))}
+    </motion.ul>
   );
 }
 
@@ -51,7 +50,7 @@ export function ChipStrip({ label, className = "", children }) {
   return (
     // min-w-0: as a grid/flex item the strip must not widen its column to fit every chip
     <div className={`-mx-6 min-w-0 ${className}`}>
-      <div role="tablist" aria-label={label} className="ct-scroll-x gap-2 px-6 pb-1 scroll-pl-6">
+      <div role="group" aria-label={label} className="ct-scroll-x gap-2 px-6 pb-1 scroll-pl-6">
         {children}
       </div>
     </div>
@@ -61,8 +60,7 @@ export function Chip({ active, onClick, children }) {
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       className={`inline-flex h-11 items-center gap-2 whitespace-nowrap border px-4 text-xs font-bold uppercase tracking-wider transition-colors ${
         active ? "border-[#2E8DFF] bg-[#2E8DFF]/15 text-white" : "border-[#1E2A38] bg-[#0B1016] text-[#9AA7B6]"
@@ -91,10 +89,82 @@ export function Heading({ lines, accent, as = "h2", center = false, size = "text
     <Tag variants={reveal} className={`ct-display ${size} ${center ? "text-center" : ""} ${className}`}>
       {arr.map((line, i) => (
         <span key={i} className="block">
-          <span className={i === accentIdx ? "accent" : undefined}>{line}</span>
+          <span className={i === accentIdx ? "accent" : undefined}><NoBreak>{line}</NoBreak></span>
         </span>
       ))}
     </Tag>
+  );
+}
+
+// ── FAQ accordion (homepage FAQ + pricing fees FAQ) ───────────────────────
+export function FaqList({ items }) {
+  const [open, setOpen] = useState(0);
+  const uid = useId();
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={vpOnce}
+      variants={stagger}
+      className="mx-auto max-w-3xl space-y-3"
+    >
+      {items.map((item, i) => (
+        <motion.div key={item.q} variants={reveal} className="faq-panel border border-[#1E2A38] bg-[#131B25]">
+          <h3>
+            <button
+              type="button"
+              onClick={() => setOpen(open === i ? null : i)}
+              aria-expanded={open === i}
+              aria-controls={`${uid}-${i}`}
+              className="flex min-h-14 w-full items-center justify-between gap-4 px-6 py-4 text-left"
+            >
+              <span className="text-sm font-medium text-white">{item.q}</span>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-[#2E8DFF] transition-transform duration-200 ${open === i ? "rotate-180" : ""}`} />
+            </button>
+          </h3>
+          <div id={`${uid}-${i}`} className={`faq-answer ${open === i ? "is-open" : ""}`}>
+            <div>
+              <p className="px-6 pb-4 text-sm leading-relaxed text-[#9AA7B6]">{item.a}</p>
+            </div>
+          </div>
+        </motion.div>
+      ))}
+    </motion.div>
+  );
+}
+
+// ── Google Maps embed (Visit strip + Contact page) ────────────────────────
+// The embed is ~250 KB of third-party JS, so it stays unmounted until the slot
+// is close to the viewport. On phones and tablets it runs in the page's own
+// process and froze scrolling for up to a second, so there it loads on a tap.
+export function MapEmbed({ className = "" }) {
+  const ref = useRef(null);
+  const near = useInView(ref, { once: true, margin: "300px 0px" });
+  const touch = useClientValue(coarsePointer, true);
+  const [tapped, setTapped] = useState(false);
+  const show = tapped || (near && !touch);
+
+  return (
+    <div ref={ref} className={`min-h-80 overflow-hidden border border-[#1E2A38] ${className}`}>
+      {show ? (
+        <iframe
+          src={NAP.mapEmbed}
+          title={`Map to ${NAP.name}`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="h-full min-h-80 w-full border-0"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setTapped(true)}
+          className="flex h-full min-h-80 w-full flex-col items-center justify-center gap-3 bg-[#0E141C] text-[11px] uppercase tracking-[0.3em] text-white/70"
+        >
+          <MapPin className="h-6 w-6 text-[#2E8DFF]" aria-hidden="true" />
+          Load map
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -132,6 +202,7 @@ export function MediaSlot({
   imgClassName = "",
   align = "items-end",
   showLabel = true,
+  alt = "",
   children,
 }) {
   const ref = useRef(null);
@@ -204,7 +275,7 @@ export function MediaSlot({
             {videoWebm && <source src={videoWebm} type="video/webm" />}
           </video>
         ) : imageSrc && !imgFailed ? (
-          <img src={imageSrc} alt="" loading="lazy" onError={() => setImgFailed(true)} className={`ct-media__img ${zoom ? "ct-media__img--zoom" : ""} ${imgClassName}`} />
+          <img src={imageSrc} alt={alt} loading="lazy" decoding="async" onError={() => setImgFailed(true)} className={`ct-media__img ${zoom ? "ct-media__img--zoom" : ""} ${imgClassName}`} />
         ) : (
           <span className="ct-media__grid" aria-hidden="true" />
         )}
@@ -227,20 +298,6 @@ export function MediaSlot({
 
       {overlay && (hasAsset || children) && <span className={`ct-media__scrim ${scrim}`} aria-hidden="true" />}
       {children && <div className={`ct-media__content ${align}`}>{children}</div>}
-    </div>
-  );
-}
-
-// ── Parallax wrapper for large feature media ──────────────────────────────
-export function Parallax({ children, range = 48, className = "" }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [range, -range]);
-  return (
-    <div ref={ref} className={`overflow-hidden ${className}`}>
-      <motion.div style={{ y }} className="h-full w-full will-change-transform">
-        {children}
-      </motion.div>
     </div>
   );
 }
