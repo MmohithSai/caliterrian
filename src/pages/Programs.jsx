@@ -1,15 +1,17 @@
 import { lazy, Suspense } from "react";
-import { ChevronRight, Check, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import SEO from "@/components/SEO";
 import PageHero from "@/components/PageHero";
-import DotGrid from "@/components/reactbits/DotGrid";
 import PageBackdrop from "@/components/PageBackdrop";
+import ClosingCta from "@/components/ClosingCta";
+import { Header, MediaSlot, Section } from "@/components/home/ui";
+import { reveal, stagger, vpOnce } from "@/components/home/anim";
 import { lowPower, useClientValue } from "@/lib/device";
 
 // Decorative only, and hidden below `sm` anyway — never load three.js for it
 // on a phone or a low-power device.
 const SilhouetteBackdrop3D = lazy(() => import("@/components/home/SilhouetteBackdrop3D"));
-import { useScrollReveal } from "@/lib/useScrollReveal";
 
 const PROGRAMS_DATA = [
   { id: "adult-calisthenics", title: "Adult Calisthenics", emoji: "🏋️", description: "Build strength, control and athletic movement using only your bodyweight. Master the fundamentals and progress to advanced skills. Our adult calisthenics classes in Hyderabad run in coached morning and evening batches at Bowenpally, Secunderabad.", benefits: ["Pull-up & dip strength", "Core and grip stability", "Body composition improvement", "Skill-based progression"], level: "Beginner to Advanced", ageGroup: "16+ years", outcome: "A strong, athletic body with complete bodyweight mastery", image: "/disciplines/calisthenics.webp" },
@@ -26,15 +28,150 @@ const PROGRAMS_DATA = [
   { id: "athletic-conditioning", title: "Athletic Conditioning", emoji: "⚡", description: "High-performance conditioning for athletes and fitness enthusiasts who want to push their limits. Athletic conditioning for sportspeople across Hyderabad who need a higher performance ceiling.", benefits: ["VO2 max improvement", "Explosive power", "Sport-specific conditioning", "Elite fitness baseline"], level: "Advanced", ageGroup: "16+ years", outcome: "Elite athletic performance and conditioning", image: "/disciplines/hyrox.webp" },
 ];
 
+const byId = Object.fromEntries(PROGRAMS_DATA.map((p) => [p.id, p]));
+
+// Twelve programs read as four tracks, not twelve equal cards. Each track
+// leads with one wide feature program; the rest sit under it as compact cards
+// (a swipe row on phones). `peers` tracks render every program as a feature.
+const TRACKS = [
+  {
+    id: "track-start",
+    eyebrow: "Track 01 · Start Here",
+    title: ["New To Training?", "Begin Here."],
+    sub: "Zero experience is the normal starting point. These programs build the base everything else stands on.",
+    ids: ["beginner-program", "adult-calisthenics", "kids-calisthenics"],
+  },
+  {
+    id: "track-strength",
+    eyebrow: "Track 02 · Strength & Skills",
+    title: ["Build Strength.", "Unlock Skills."],
+    sub: "Pulling, pushing and straight-arm strength, then the skills that strength makes possible.",
+    ids: ["bodyweight-strength", "pullup-strength", "handstand-skills", "mobility"],
+  },
+  {
+    id: "track-conditioning",
+    eyebrow: "Track 03 · Conditioning",
+    title: ["Fat Loss, Stamina", "And Performance."],
+    sub: "Bodyweight circuits and the performance lane, for people training to get leaner, fitter or faster.",
+    ids: ["weight-loss", "functional-fitness", "athletic-conditioning"],
+  },
+  {
+    id: "track-formats",
+    eyebrow: "Track 04 · Coaching Formats",
+    title: ["Train Your Way.", "Group Or Personal."],
+    sub: "Train in a coached group batch or one-on-one with a coach.",
+    ids: ["group-training", "personal-coaching"],
+    peers: true,
+  },
+];
+
+const altFor = (program) => `${program.title} at Cali Terrain, Bowenpally`;
+
+function Benefits({ items }) {
+  return (
+    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      {items.map((b) => (
+        <li key={b} className="flex items-start gap-2 text-sm text-[#C6D2DF]">
+          <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-[#2E8DFF]" aria-hidden="true" /> {b}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Wide lead program: the photograph on one side, the full brief on the other.
+function FeatureProgram({ program, flip, onBookTrial }) {
+  return (
+    <motion.article
+      id={program.id}
+      initial="hidden"
+      whileInView="visible"
+      viewport={vpOnce}
+      variants={reveal}
+      className="ct-card scroll-mt-28 overflow-hidden lg:grid lg:grid-cols-5"
+    >
+      <div className={`lg:col-span-3 ${flip ? "lg:order-2" : ""}`}>
+        <MediaSlot
+          media={{ img: program.image, label: program.title }}
+          alt={altFor(program)}
+          scrim="ct-media__scrim--pano"
+          className="aspect-[16/10] !border-0 lg:aspect-auto lg:h-full lg:min-h-[440px]"
+        />
+      </div>
+      <div className="flex flex-col p-6 sm:p-8 lg:col-span-2">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-[#9AA7B6]">
+          {program.level} <span className="text-[#2E8DFF]">·</span> Age {program.ageGroup}
+        </p>
+        <h3 className="ct-display mt-3 text-4xl sm:text-5xl">{program.title}</h3>
+        <p className="mt-4 text-sm leading-relaxed text-[#9AA7B6]">{program.description}</p>
+        <div className="mt-6">
+          <Benefits items={program.benefits} />
+        </div>
+        <p className="mt-6 border-t border-[#1E2A38] pt-5 text-sm leading-relaxed text-white">
+          <span className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-[#9AA7B6]">Where it takes you</span>
+          {program.outcome}
+        </p>
+        <button type="button" onClick={onBookTrial} className="btn-secondary mt-7 text-xs sm:self-start">
+          Try It Free <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    </motion.article>
+  );
+}
+
+// Compact program: title on the photograph, the brief beneath, details folded.
+function CompactProgram({ program, onBookTrial }) {
+  return (
+    <motion.article
+      id={program.id}
+      variants={reveal}
+      className="ct-card flex w-[82vw] max-w-[340px] scroll-mt-28 flex-col overflow-hidden sm:w-auto sm:max-w-none"
+    >
+      <MediaSlot
+        media={{ img: program.image, label: program.title, ratio: "3/2" }}
+        alt={altFor(program)}
+        scrim="ct-media__scrim--full"
+        className="!border-0"
+      >
+        <div>
+          <h3 className="font-heading text-2xl leading-none tracking-wide text-white sm:text-3xl">{program.title}</h3>
+          <p className="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-[#C6D2DF]">
+            {program.level} · Age {program.ageGroup}
+          </p>
+        </div>
+      </MediaSlot>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-sm leading-relaxed text-[#9AA7B6]">{program.description}</p>
+        <details className="group mt-4 border-t border-[#1E2A38]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-[11px] font-bold uppercase tracking-widest text-white [&::-webkit-details-marker]:hidden">
+            What you build
+            <Plus className="h-4 w-4 text-[#2E8DFF] transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
+          </summary>
+          <div className="pb-3">
+            <Benefits items={program.benefits} />
+            <p className="mt-4 text-sm leading-relaxed text-white">{program.outcome}</p>
+          </div>
+        </details>
+        <button
+          type="button"
+          onClick={onBookTrial}
+          className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start border-t border-transparent text-[11px] font-bold uppercase tracking-widest text-[#2E8DFF] transition-colors hover:text-white"
+        >
+          Try it free <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </motion.article>
+  );
+}
+
 export default function Programs({ onBookTrial }) {
-  useScrollReveal();
   const show3d = useClientValue(
     () => !lowPower() && window.matchMedia("(min-width: 640px)").matches,
     false
   );
 
   return (
-    <div className="relative isolate pt-24 min-h-screen bg-obsidian">
+    <div className="relative isolate min-h-screen bg-obsidian pt-24">
       <SEO title="Calisthenics Classes & Training Programs in Hyderabad" description="12 coached programs at Cali Terrain, Bowenpally: adult calisthenics, kids 6–16, the 12-week beginner track, handstand & skills, weight loss and 1-on-1 personal coaching." path="/programs" />
       <PageBackdrop />
 
@@ -55,81 +192,48 @@ export default function Programs({ onBookTrial }) {
         }
       />
 
-      {/* Programs Grid */}
-      <div className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {PROGRAMS_DATA.map((program, i) => (
-            <div
-              key={program.id}
-              id={program.id}
-              className="scroll-mt-28 bg-[#131B25] border border-white/5 hover:border-[#2E8DFF]/30 overflow-hidden scroll-fade card-glow"
-              style={{ transitionDelay: `${(i % 2) * 0.1}s` }}
-            >
-              <div className="aspect-[21/9] overflow-hidden">
-                <img
-                  src={program.image}
-                  alt={`${program.title} at Cali Terrain, Bowenpally`}
-                  loading="lazy"
-                  decoding="async"
-                  width="1120"
-                  height="480"
-                  className="w-full h-full object-cover"
-                  onError={(e) => { e.target.style.display = "none"; e.target.parentElement.style.background = "#1A2230"; }}
-                />
+      {TRACKS.map((track, t) => {
+        const programs = track.ids.map((id) => byId[id]);
+        const [lead, ...rest] = track.peers ? [] : programs;
+        return (
+          <Section key={track.id} id={track.id} className={t % 2 ? "bg-[#0E141C]" : ""}>
+            <Header eyebrow={track.eyebrow} lines={track.title} sub={track.sub} />
+
+            {track.peers ? (
+              <div className="space-y-6">
+                {programs.map((p, i) => (
+                  <FeatureProgram key={p.id} program={p} flip={i % 2 === 1} onBookTrial={onBookTrial} />
+                ))}
               </div>
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-3">
-                  <h2 className="font-heading text-2xl text-white tracking-wide">{program.title}</h2>
-                  <div className="flex gap-2 flex-shrink-0 ml-4">
-                    <span className="text-xs bg-[#2E8DFF]/10 border border-[#2E8DFF]/30 text-[#2E8DFF] px-2 py-1 font-bold uppercase tracking-wider">
-                      {program.level}
-                    </span>
-                  </div>
-                </div>
-                <p className="text-[#8A99AB] text-xs uppercase tracking-wider mb-3 font-bold">Age: {program.ageGroup}</p>
-                <p className="text-[#9AA7B6] text-sm leading-relaxed mb-5">{program.description}</p>
+            ) : (
+              <>
+                <FeatureProgram program={lead} flip={t % 2 === 1} onBookTrial={onBookTrial} />
+                {/* Phone: one compact card per swipe instead of a tall stack */}
+                <motion.div
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={vpOnce}
+                  variants={stagger}
+                  className={`ct-scroll-x -mx-6 mt-6 gap-4 px-6 pb-2 scroll-pl-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 ${rest.length > 2 ? "lg:grid-cols-3" : ""}`}
+                >
+                  {rest.map((p) => (
+                    <CompactProgram key={p.id} program={p} onBookTrial={onBookTrial} />
+                  ))}
+                </motion.div>
+              </>
+            )}
+          </Section>
+        );
+      })}
 
-                <div className="mb-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-3">Key Benefits</p>
-                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
-                    {program.benefits.map((b, j) => (
-                      <div key={j} className="flex items-center gap-2 text-sm text-[#9AA7B6]">
-                        <Check className="w-3 h-3 text-[#2E8DFF] flex-shrink-0" /> {b}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-[#1A2230] border border-white/5 p-4 mb-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#8A99AB] mb-1">Expected Outcome</p>
-                  <p className="text-white text-sm font-medium">{program.outcome}</p>
-                </div>
-
-                <button onClick={onBookTrial} className="btn-primary text-xs w-full justify-center">
-                  Book Free Trial <ChevronRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* CTA Banner */}
-      <div className="relative overflow-hidden bg-[#1F6FE0] py-20 px-6">
-        {/* React Bits DotGrid: white interactive dots over the blue band */}
-        <div className="absolute inset-0 pointer-events-none opacity-60" aria-hidden="true">
-          <DotGrid dotSize={3} gap={30} baseColor="#57A4FF" activeColor="#FFFFFF" proximity={150} />
-        </div>
-        <div className="relative max-w-4xl mx-auto text-center">
-          <h2 className="font-heading text-5xl md:text-6xl text-white mb-4">NOT SURE WHICH PROGRAM?</h2>
-          <p className="text-white/80 mb-8 text-base max-w-lg mx-auto">
-            Come in for a free assessment. Our coaches will recommend the best program based on your goals and current fitness.
-          </p>
-          <button onClick={onBookTrial} className="bg-white hover:bg-zinc-100 text-[#2E8DFF] font-bold uppercase tracking-widest px-8 py-4 text-sm inline-flex items-center gap-2 transition-colors duration-200">
-            Book Free Assessment <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+      <ClosingCta
+        eyebrow="Free Assessment"
+        lines={["Not Sure Which", "Program Fits?"]}
+        sub="Come in for a free assessment. Our coaches will recommend the best program based on your goals and current fitness."
+        cta="Book Free Assessment"
+        onBookTrial={onBookTrial}
+        track="programs_closing"
+      />
     </div>
   );
 }

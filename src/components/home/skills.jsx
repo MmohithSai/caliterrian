@@ -1,8 +1,9 @@
 // Sections 4–5: Skill Tree · Hall of Firsts
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { ArrowRight, Circle, CircleDot, Clock, Compass, Flame, Gauge, Map, Maximize2, Play, Quote, X } from "lucide-react";
 import { Chip, ChipStrip, Header, MediaSlot, Section } from "./ui";
+import Modal from "@/components/ui/Modal";
 import { reveal, stagger, vpOnce, fade } from "./anim";
 import { SKILLS, HALL_OF_FIRSTS } from "@/data/home";
 import { UNLOCKS } from "@/data/firsts";
@@ -45,10 +46,6 @@ export function SkillTreeSection({ onBookTrial }) {
   const unlocks = nodes.filter((n) => n.prereq.includes(activeId));
 
   const LevelIcon = LEVEL_META[active.difficulty].icon;
-
-  useEffect(() => {
-    setOpenVideo(null);
-  }, [activeId]);
 
   return (
     <Section id="skill-tree" className="bg-[#0E141C]">
@@ -159,7 +156,7 @@ export function SkillTreeSection({ onBookTrial }) {
               </motion.div>
 
               {/* Coach insight */}
-              <motion.div variants={itemV} className="mt-5 flex gap-2 border-l-2 border-[#2E8DFF] bg-[#0B1016] px-4 py-3">
+              <motion.div variants={itemV} className="mt-5 flex gap-2 border border-[#2E8DFF]/25 bg-[#2E8DFF]/[0.06] px-4 py-3">
                 <Quote className="h-4 w-4 shrink-0 text-[#2E8DFF]" />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#9AA7B6]">Coach Insight</p>
@@ -233,30 +230,9 @@ function SkillDemoMedia({ skill, onOpen }) {
   );
 }
 
+// Full-bleed demo player on the shared Modal (Esc, focus trap, scroll lock).
 function SkillVideoOverlay({ skill, onClose }) {
   const videoRef = useRef(null);
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    const video = videoRef.current;
-    if (video) {
-      video.defaultPlaybackRate = 1;
-      video.playbackRate = 1;
-      video.play?.().catch(() => {});
-    }
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose]);
 
   const toggleFullscreen = () => {
     const target = videoRef.current;
@@ -273,11 +249,11 @@ function SkillVideoOverlay({ skill, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black" role="dialog" aria-modal="true" aria-label={`${skill.name} video`}>
-      <div className="relative z-10 flex h-[100dvh] w-screen bg-black">
+    <Modal onClose={onClose} label={`${skill.name} video`} bleed panelClassName="h-full w-full">
+      <div className="relative flex h-full w-full bg-[#05080D]">
         <video
           ref={videoRef}
-          className="h-full w-full bg-black object-contain"
+          className="h-full w-full bg-[#05080D] object-contain"
           // Phones show the clip at most ~1170 px wide, so they get the 720p file:
           // same picture there at half the bitrate, so it streams on 4G without stalling.
           src={(window.matchMedia("(max-width: 767px)").matches && skill.videoSm) || skill.video}
@@ -292,19 +268,19 @@ function SkillVideoOverlay({ skill, onClose }) {
             event.currentTarget.playbackRate = 1;
           }}
         />
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-[#05080D]/80 to-transparent p-3">
           <p className="font-heading text-lg tracking-wide text-white drop-shadow">{skill.name} Demo</p>
           <div className="pointer-events-auto flex items-center gap-2">
-            <button type="button" onClick={toggleFullscreen} className="grid h-10 w-10 place-items-center border border-white/15 bg-black/55 text-white backdrop-blur transition-colors hover:border-[#2E8DFF]/70" aria-label="Watch full screen" title="Watch full screen">
+            <button type="button" onClick={toggleFullscreen} className="grid h-11 w-11 place-items-center border border-white/15 bg-[#05080D]/70 text-white transition-colors hover:border-[#2E8DFF]/70" aria-label="Watch full screen" title="Watch full screen">
               <Maximize2 className="h-4 w-4" />
             </button>
-            <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center border border-white/15 bg-black/55 text-white backdrop-blur transition-colors hover:border-[#2E8DFF]/70" aria-label="Close video" title="Close video">
+            <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center border border-white/15 bg-[#05080D]/70 text-white transition-colors hover:border-[#2E8DFF]/70" aria-label="Close video" title="Close video">
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -351,31 +327,38 @@ const HALL = [
   { id: "vidya-front-lever", name: "Vidya Sagar", milestone: "Front Lever", img: frontLever.poster, video: frontLever.videoSm },
 ];
 
+// Bento of the three clips (home Hall of Firsts + Hall of Fame page): the
+// portrait muscle-up fills the left column, the two landscape lever holds stack
+// on the right, so no clip gets its body cropped.
+export function HallBento() {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-[9fr_10fr]">
+      {HALL.map((e, i) => (
+        <li key={e.id} className={`ct-card overflow-hidden ${i === 0 ? "sm:row-span-2" : ""}`}>
+          <MediaSlot
+            media={{ img: e.img, label: e.milestone, ratio: i === 0 ? "4/5" : "16/9" }}
+            video={e.video}
+            showLabel={false}
+            scrim="ct-media__scrim--pano"
+            className={i === 0 ? "sm:h-full sm:!aspect-auto" : ""}
+          >
+            <div>
+              <h3 className="font-heading text-2xl leading-none tracking-wide text-white sm:text-3xl">{e.milestone}</h3>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#C6D2DF]">{e.name}</p>
+            </div>
+          </MediaSlot>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function HallOfFirstsSection({ onBookTrial }) {
   return (
     <Section id="hall-of-firsts">
       <Header eyebrow={HALL_OF_FIRSTS.eyebrow} lines={HALL_OF_FIRSTS.title} sub={HALL_OF_FIRSTS.sub} maxSub="max-w-2xl" />
 
-      {/* Bento: the portrait muscle-up fills the left column, the two landscape
-          lever holds stack on the right, so no clip gets its body cropped. */}
-      <ul className="grid gap-4 sm:grid-cols-[9fr_10fr]">
-        {HALL.map((e, i) => (
-          <li key={e.id} className={`ct-card overflow-hidden ${i === 0 ? "sm:row-span-2" : ""}`}>
-            <MediaSlot
-              media={{ img: e.img, label: e.milestone, ratio: i === 0 ? "4/5" : "16/9" }}
-              video={e.video}
-              showLabel={false}
-              scrim="ct-media__scrim--pano"
-              className={i === 0 ? "sm:h-full sm:!aspect-auto" : ""}
-            >
-              <div>
-                <h3 className="font-heading text-2xl leading-none tracking-wide text-white sm:text-3xl">{e.milestone}</h3>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#C6D2DF]">{e.name}</p>
-              </div>
-            </MediaSlot>
-          </li>
-        ))}
-      </ul>
+      <HallBento />
 
       <motion.div
         initial="hidden"

@@ -40,7 +40,7 @@ export const InfiniteMovingCards = ({
               aria-hidden={copy === 1 || undefined}
               className="shrink-0"
             >
-              {renderItem ? renderItem(item) : <QuoteCard item={item} />}
+              {renderItem(item)}
             </li>
           )),
         )}
@@ -48,20 +48,3 @@ export const InfiniteMovingCards = ({
     </div>
   );
 };
-
-// Default card — the original Aceternity testimonial layout, dark variant.
-function QuoteCard({ item }) {
-  return (
-    <blockquote className="relative w-[350px] max-w-full rounded-2xl border border-b-0 border-zinc-700 bg-[linear-gradient(180deg,#1A2230,#131B25)] px-8 py-6 md:w-[450px]">
-      <span className="relative z-20 text-sm leading-[1.6] font-normal text-gray-100">
-        {item.quote}
-      </span>
-      <div className="relative z-20 mt-6 flex flex-row items-center">
-        <span className="flex flex-col gap-1">
-          <span className="text-sm leading-[1.6] font-normal text-gray-400">{item.name}</span>
-          <span className="text-sm leading-[1.6] font-normal text-gray-400">{item.title}</span>
-        </span>
-      </div>
-    </blockquote>
-  );
-}

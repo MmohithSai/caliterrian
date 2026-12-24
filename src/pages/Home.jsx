@@ -7,7 +7,6 @@ import { DisciplinesSection, CoachesSection } from "@/components/home/training";
 import { FacilitySection, FacilityGallerySection } from "@/components/home/facility";
 import { ResultsSection, MembershipsSection, FaqSection, FinalCtaSection } from "@/components/home/proof";
 import { VisitSection } from "@/components/home/visit";
-import { useScrollReveal } from "@/lib/useScrollReveal";
 
 // 2026 facility-first homepage — Caliterrain Blue system, athlete-ecosystem IA.
 // P5 consolidation: Community is folded into Hall of Firsts; Member Journeys +
@@ -15,8 +14,6 @@ import { useScrollReveal } from "@/lib/useScrollReveal";
 // The CTA spine (`onBookTrial`) is prop-drilled from App.jsx into every section
 // that opens the shared TrialBookingModal.
 export default function Home({ onBookTrial }) {
-  useScrollReveal({ threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-
   return (
     <div className="min-h-screen bg-[#0B1016]">
       <SEO type="gym" path="/" schema={[faqSchema(FAQ.items)]} />

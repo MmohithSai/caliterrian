@@ -14,7 +14,7 @@ import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
 function DisciplineCard({ d }) {
   const Icon = d.icon;
   return (
-    <Link to="/programs" className="group block w-[300px] max-w-[85vw] overflow-hidden rounded-2xl border border-[#1E2A38] md:w-[420px]">
+    <Link to="/programs" className="group block w-[300px] max-w-[85vw] overflow-hidden rounded-sm border border-[#1E2A38] md:w-[420px]">
       <MediaSlot media={{ ...d.media, ratio: "3/2" }} align="" scrim="ct-media__scrim--full">
         <div className="flex">
           <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-[#2E8DFF]/40 bg-[#0B1016]/70 text-[#2E8DFF] backdrop-blur">
@@ -91,9 +91,9 @@ export function CoachesSection() {
         {COACHES.items.map((coach) => (
           <motion.article key={coach.role + coach.name} variants={reveal} className="ct-card flex w-[82vw] max-w-[340px] flex-col overflow-hidden sm:w-auto sm:max-w-none">
             <div className={`group overflow-hidden ${coach.placeholder ? "opacity-80" : ""}`}>
-              <MediaSlot media={{ ...coach.media, ratio: "3/4" }} align="" scrim="ct-media__scrim--full" showLabel={false}>
+              <MediaSlot media={{ ...coach.media, ratio: "3/4" }} alt={`${coach.name}, ${coach.role}`} align="" scrim="ct-media__scrim--full" showLabel={false}>
                 <div className="flex">
-                  <span className="bg-[#1F6FE0] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">{coach.tag}</span>
+                  <span className="bg-[#1F6FE0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">{coach.tag}</span>
                 </div>
                 <div className="mt-auto">
                   <h3 className="font-heading text-xl leading-none tracking-wide text-white">{coach.name}</h3>
@@ -122,8 +122,8 @@ export function CoachesSection() {
                       {coach.memberQuote.name.charAt(0)}
                     </span>
                     <span className="text-[11px] font-semibold text-white">{coach.memberQuote.name}</span>
-                    <span className="ml-auto inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#2E8DFF]">
-                      <Trophy className="h-2.5 w-2.5" /> {coach.memberQuote.achieved}
+                    <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#2E8DFF]">
+                      <Trophy className="h-3 w-3" /> {coach.memberQuote.achieved}
                     </span>
                   </figcaption>
                 </figure>
@@ -132,7 +132,7 @@ export function CoachesSection() {
                   {coach.note}
                 </p>
               ) : (
-                <p className="mt-auto border-t border-[#1E2A38] pt-3 text-xs italic text-[#5C6B7C]">
+                <p className="mt-auto border-t border-[#1E2A38] pt-3 text-xs italic text-[#8A99AB]">
                   We're growing our coaching team. This profile is on the way.
                 </p>
               )}

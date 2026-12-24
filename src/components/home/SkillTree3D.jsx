@@ -159,7 +159,7 @@ function FallbackGraph({ nodes, edges, activeId, pathSet, onSelect }) {
               className={`ct-skill ct-skill--${mod[node.difficulty]} h-12 w-12 rounded-full`}
             />
             <span className="whitespace-nowrap font-heading text-sm tracking-wide text-white">{node.name}</span>
-            <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest text-[#5C6B7C]">{node.tier}</span>
+            <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#8A99AB]">{node.tier}</span>
           </button>
         ))}
       </div>

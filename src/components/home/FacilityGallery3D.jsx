@@ -716,7 +716,7 @@ export default function FacilityGallery3D({ onBookTrial }) {
           <SlideCopy card={CARDS[0]} onBookTrial={onBookTrial} />
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CARDS.map((c) => (
-              <div key={c.id} className="overflow-hidden rounded-xl border border-[#1E2A38]">
+              <div key={c.id} className="overflow-hidden rounded-sm border border-[#1E2A38]">
                 <img src={c.img} alt={c.title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="p-4">
                   <h3 className="font-heading text-lg text-white">{c.title}</h3>
@@ -747,7 +747,9 @@ export default function FacilityGallery3D({ onBookTrial }) {
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#05080D]/85 to-transparent" />
         {/* Desktop: copy sits left, so the left edge is graded. Phone: copy sits at the
             bottom, so the photo stays clear up top and a tall bottom scrim beds the text. */}
-        <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-[#05080D]/85 via-[#05080D]/35 to-transparent sm:block" />
+        {/* The featured card sits centre-stage and the copy overlaps its left third,
+            so the bed has to stay dark well past the text column, not fade under it. */}
+        <div className="absolute inset-y-0 left-0 hidden w-[68%] bg-gradient-to-r from-[#05080D]/95 via-[#05080D]/75 to-transparent sm:block" />
         <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-[#05080D] via-[#05080D]/75 to-transparent sm:hidden" />
         <div className="absolute inset-x-0 bottom-0 hidden h-40 bg-gradient-to-t from-[#05080D]/80 to-transparent sm:block" />
         <div className="absolute inset-0 [background:radial-gradient(120%_90%_at_50%_50%,transparent_70%,rgba(3,6,10,0.3)_100%)]" />
@@ -757,7 +759,7 @@ export default function FacilityGallery3D({ onBookTrial }) {
       <div className={`pointer-events-none absolute inset-0 z-20 transition-opacity duration-500 ${focused ? "opacity-0" : "opacity-100"}`}>
         <div className="relative mx-auto h-full max-w-7xl">
           {/* Slide copy — left, vertically centred; every swipe swaps the whole message */}
-          <div className="absolute bottom-32 left-6 right-6 max-w-lg sm:bottom-auto sm:right-auto sm:top-1/2 sm:-translate-y-1/2">
+          <div className="absolute bottom-32 left-6 right-6 max-w-lg sm:bottom-auto sm:right-auto sm:top-1/2 sm:max-w-md sm:-translate-y-1/2">
             <div className="mb-4 flex items-center gap-3">
               <span className="font-heading text-sm tracking-widest text-white">{wrapTwo(active)}</span>
               <span className="relative h-px w-16 overflow-hidden bg-white/15">
@@ -817,15 +819,19 @@ export default function FacilityGallery3D({ onBookTrial }) {
           </div>
 
           {/* Mobile dots — lifted above the phone action bar (--ct-bar) */}
-          <div className="pointer-events-auto absolute bottom-20 left-1/2 flex -translate-x-1/2 gap-1.5 sm:bottom-8 lg:hidden">
+          {/* Each dot is a 6px mark inside a 44px-tall hit area */}
+          <div className="pointer-events-auto absolute bottom-16 left-1/2 flex -translate-x-1/2 sm:bottom-4 lg:hidden">
             {CARDS.map((c, i) => (
               <button
                 key={c.id}
                 type="button"
                 aria-label={`Go to ${c.title}`}
+                aria-current={i === active || undefined}
                 onClick={() => apiRef.current?.goTo(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-[#2E8DFF]" : "w-1.5 bg-white/25"}`}
-              />
+                className="grid h-11 place-items-center px-1.5"
+              >
+                <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? "w-6 bg-[#2E8DFF]" : "w-1.5 bg-white/30"}`} />
+              </button>
             ))}
           </div>
         </div>

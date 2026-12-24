@@ -56,29 +56,6 @@ export const HERO = {
   imgPortrait: "/hero/tour-portrait-poster.webp?v=8",
 };
 
-// ── SECTION 2 · The Caliterrain Path ──────────────────────────────────────
-export const PATH = {
-  eyebrow: "The Caliterrain Path",
-  title: ["A Structured Journey", "From Basics To Mastery."],
-  sub: "Our proven system takes you step-by-step from where you are today to skills you never thought possible.",
-  // Each stage groups into a mastery tier and previews the skills it contains —
-  // so the Path reads as one connected journey, not six separate cards.
-  stages: [
-    { n: "01", name: "Assessment",  tier: "Start",      icon: Gauge,        desc: "We evaluate your movement, strength, mobility and goals to create your starting point.", skills: ["Movement screen", "Mobility check", "Goal mapping"],   media: { label: "Assessment photo", hint: "Coach assessing a member", ratio: "4/3" } },
-    { n: "02", name: "Foundation",  tier: "Foundation", icon: Layers,       desc: "Build movement quality, joint integrity and core control with fundamental patterns.",   skills: ["Push-up", "Hollow hold", "Scapular control"],          media: { label: "Foundation photo", hint: "Beginner drills on the floor", ratio: "4/3" } },
-    { n: "03", name: "Strength",    tier: "Strength",   icon: Dumbbell,     desc: "Increase pulling, pushing and full-body strength through progressive overload.",          skills: ["Pull-up", "Dips", "Rows"],                             media: { label: "Strength photo", hint: "Pull-up / dip work at the rig", ratio: "4/3" } },
-    { n: "04", name: "Skills",      tier: "Control",    icon: Sparkles,     desc: "Unlock your first real skills: handstands, levers and controlled progressions.",         skills: ["L-sit", "Handstand", "Tuck lever"],                    media: { label: "Skills photo", hint: "Handstand / L-sit on parallettes", ratio: "4/3" } },
-    { n: "05", name: "Performance", tier: "Performance",icon: Activity,     desc: "Sharpen athletic performance with conditioning, speed and endurance training.",           skills: ["Sprints", "Conditioning", "Power"],                    media: { label: "Performance photo", hint: "Sprint / sled on the performance lane", ratio: "4/3" } },
-    { n: "06", name: "Mastery",     tier: "Mastery",    icon: Trophy,       desc: "Refine advanced skills, explore freestyle and own movement for life.",                    skills: ["Muscle-up", "Front lever", "Freestyle"],               media: { label: "Mastery photo", hint: "Advanced skill / muscle-up", ratio: "4/3" } },
-  ],
-  pillars: [
-    { icon: Route,       title: "Clear Progression",  desc: "Always know your next step." },
-    { icon: GraduationCap, title: "Expert Coaching",  desc: "Coached by experienced athletes." },
-    { icon: Target,      title: "Measurable Results", desc: "Track your progress and skills." },
-    { icon: ShieldCheck, title: "Skills For Life",    desc: "Strength that stays with you." },
-  ],
-};
-
 // ── SECTION 2b · A Journey That Builds You (cinematic timeline) ────────────
 // One connected, left→right progression — no cards. Six stages each carry a
 // large background number, an athlete silhouette (poses get progressively more
@@ -220,38 +197,18 @@ export const FACILITY = {
   panorama: { img: "/facility/panorama.webp?v=4", label: "Wide Facility Panorama", hint: "Single wide shot showing all zones, used for the interactive hotspot map", ratio: "21/9" },
 };
 
-// ── SECTION 11 · Why Members Stay ─────────────────────────────────────────
-// Uses only real figures from site.js — no invented percentages.
-export const WHY_STAY = {
-  eyebrow: "Why Members Stay",
-  title: ["Real Results.", "Real People."],
-  sub: "We don't just create athletes. We build confidence, consistency and a community that keeps you coming back.",
-  stats: [
-    { value: MEMBERS_TRAINED, label: "Members Trained" },
-    { value: STATS[1].value,  label: STATS[1].label },           // 9+ Years Experience
-    { value: `${RATING.value}★`, label: `From ${RATING.count} Google reviews` },
-  ],
-  reasons: [
-    { icon: GraduationCap, title: "Expert Coaches",      desc: "Coached by experienced athletes who actually train." },
-    { icon: Route,         title: "Structured Progression", desc: "A clear path so you always know your next step." },
-    { icon: Users,         title: "Strong Community",    desc: "A group that shows up and pushes you forward." },
-    { icon: ShieldCheck,   title: "Results That Last",   desc: "Skills and strength you keep for life." },
-  ],
-};
-
-// ── Results — consolidated proof (rings + reasons + member video stories) ──
+// ── Results — consolidated proof (verified figures + reasons + member stories) ──
 // Merges the old Why-Stay, Member-Journeys and Testimonials sections into one
-// stronger block. `outcomes` percentages are ILLUSTRATIVE PLACEHOLDERS pending
-// a verified member survey — treat them like the image slots and replace with
-// real figures before launch. Names, quotes and achievements are real members.
+// block. `outcomes` uses only the headline figures from site.js: no invented
+// percentages. Names, quotes and achievements are real members.
 export const RESULTS = {
   eyebrow: "Why Members Stay",
   title: ["Real Results.", "Real People."],
   sub: "We don't just create athletes. We build confidence, consistency and a community that keeps you coming back.",
   outcomes: [
-    { value: 83, suffix: "%", label: "Achieved their first pull-up" },
-    { value: 67, suffix: "%", label: "Unlocked a new skill within 6 months" },
-    { value: 92, suffix: "%", label: "Would recommend Caliterrain" },
+    { value: MEMBERS_TRAINED, label: "Members Trained." },
+    { value: STATS[1].value, label: "Years Of Experience." },
+    { value: RATING.value, label: `On Google · ${RATING.count} Reviews.` },
   ],
   reasons: [
     { icon: GraduationCap, title: "Expert Coaches",         desc: "Coached by experienced athletes who actually train." },

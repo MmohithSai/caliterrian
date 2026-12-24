@@ -3,26 +3,19 @@
 // info before the final ask. All facts sourced from site.js; CTAs fire the
 // existing analytics events (no new event names).
 import { Link } from "react-router-dom";
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, Clock, MapPin, MessageCircle, Phone, Tag } from "lucide-react";
-import { Eyebrow, Heading, Section } from "./ui";
+import { Eyebrow, Heading, MapEmbed, Section } from "./ui";
 import { reveal, stagger, vpOnce } from "./anim";
 import { LOCAL } from "@/data/home";
 import { NAP, HOURS, telLink, waLink } from "@/data/site";
 import { trackWhatsApp, trackCall } from "@/lib/analytics";
-import { coarsePointer, useClientValue } from "@/lib/device";
 
 export function VisitSection({ onBookTrial }) {
-  // The Maps embed is ~250 KB of third-party JS. It stays unmounted (poster-ish
-  // placeholder in its place) until the section is close to the viewport.
-  // On phones/tablets the embed runs in the page's own process, and its script
-  // froze scrolling for up to a second, so there it only loads on a tap.
-  const mapRef = useRef(null);
-  const near = useInView(mapRef, { once: true, margin: "300px 0px" });
-  const touch = useClientValue(coarsePointer, true);
-  const [tapped, setTapped] = useState(false);
-  const mapNear = tapped || (near && !touch);
+  // Phones show the first local paragraph and fold the rest behind a toggle
+  // (the text stays in the DOM either way, so it is still crawlable).
+  const [more, setMore] = useState(false);
 
   return (
     <Section id="visit">
@@ -38,29 +31,9 @@ export function VisitSection({ onBookTrial }) {
           whileInView="visible"
           viewport={vpOnce}
           variants={reveal}
-          ref={mapRef}
-          className="overflow-hidden border border-[#1E2A38] lg:col-span-3"
+          className="lg:col-span-3"
         >
-          {mapNear ? (
-            <iframe
-              src={NAP.mapEmbed}
-              title={`Map to ${NAP.name}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="h-72 w-full border-0 lg:h-full"
-              style={{ minHeight: "20rem" }}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setTapped(true)}
-              className="flex h-72 w-full flex-col items-center justify-center gap-3 bg-[#0E141C] text-[10px] uppercase tracking-[0.3em] text-white/70 lg:h-full"
-              style={{ minHeight: "20rem" }}
-            >
-              <MapPin className="h-6 w-6 text-[#2E8DFF]" aria-hidden="true" />
-              Tap to load map
-            </button>
-          )}
+          <MapEmbed className="h-full" />
         </motion.div>
 
         {/* Decision card */}
@@ -86,7 +59,7 @@ export function VisitSection({ onBookTrial }) {
               <div className="font-semibold text-white">Open {HOURS.days}</div>
               <div className="text-[#9AA7B6]">Morning {HOURS.morning}</div>
               <div className="text-[#9AA7B6]">Evening {HOURS.evening}</div>
-              <div className="text-[#8A99AB] text-xs mt-1">One-hour batches · 5–6 PM is kids only</div>
+              <div className="text-[#9AA7B6] text-xs mt-1">One-hour batches · 5–6 PM is kids only</div>
             </div>
           </motion.div>
 
@@ -135,23 +108,36 @@ export function VisitSection({ onBookTrial }) {
         <motion.h3 variants={reveal} className="font-heading text-2xl text-white tracking-wide sm:text-3xl">
           {LOCAL.heading}
         </motion.h3>
-        <div className="mt-5 grid gap-5 md:grid-cols-3">
-          {LOCAL.paragraphs.map((text) => (
-            <motion.p key={text.slice(0, 24)} variants={reveal} className="text-sm leading-relaxed text-[#9AA7B6]">
+        <div id="local-more" className="mt-5 grid gap-5 md:grid-cols-3">
+          {LOCAL.paragraphs.map((text, i) => (
+            <motion.p
+              key={text.slice(0, 24)}
+              variants={reveal}
+              className={`text-sm leading-relaxed text-[#9AA7B6] ${i > 0 && !more ? "hidden md:block" : ""}`}
+            >
               {text}
             </motion.p>
           ))}
         </div>
-        <motion.p variants={reveal} className="mt-6 text-xs leading-relaxed text-[#5C6B7C]">
-          <span className="font-bold uppercase tracking-widest text-[#8A99AB]">{LOCAL.areasLabel}:</span>{" "}
+        <button
+          type="button"
+          onClick={() => setMore(!more)}
+          aria-expanded={more}
+          aria-controls="local-more"
+          className="mt-2 flex min-h-11 items-center text-sm font-semibold text-[#2E8DFF] md:hidden"
+        >
+          {more ? "Show less" : "Read more about the gym"}
+        </button>
+        <motion.p variants={reveal} className="mt-4 text-xs leading-relaxed text-[#8A99AB] md:mt-6">
+          <span className="font-bold uppercase tracking-widest text-[#9AA7B6]">{LOCAL.areasLabel}:</span>{" "}
           {LOCAL.areas.join(" · ")}
         </motion.p>
-        <motion.div variants={reveal} className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+        <motion.div variants={reveal} className="mt-3 flex flex-wrap gap-x-6 md:mt-5 md:gap-y-2">
           {LOCAL.links.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="text-sm font-semibold text-[#2E8DFF] underline underline-offset-4 transition-colors hover:text-white"
+              className="flex min-h-11 items-center text-sm font-semibold text-[#2E8DFF] underline underline-offset-4 transition-colors hover:text-white md:min-h-0"
             >
               {l.label}
             </Link>

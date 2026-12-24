@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Calendar, ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import SEO, { articleSchema } from "@/components/SEO";
 import PageBackdrop from "@/components/PageBackdrop";
+import ClosingCta from "@/components/ClosingCta";
 import { BLOG_POSTS } from "@/data/blog";
 
 // Inline markdown: **bold** and [text](/internal-path). Links render as plain
@@ -10,76 +10,140 @@ import { BLOG_POSTS } from "@/data/blog";
 // crawlers get a real href to follow.
 const inline = (line) =>
   line
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
-    .replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, '<a class="text-[#2E8DFF] underline underline-offset-4 hover:text-white" href="$2">$1</a>');
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, '<a href="$2">$1</a>');
 
+const html = (text) => ({ __html: inline(text) });
+
+// Light markdown → elements (## / ### / - / 1. / paragraphs). Consecutive list
+// lines become ONE real <ul>/<ol>; loose <li>s made every numbered list carry
+// on from the previous one ("5." where "1." belonged). Styling lives in
+// .prose-dark. scripts/prerender.mjs fails the build on an <li> outside a list.
 function renderContent(content) {
-  if (!content) return null;
-  return content.split("\n").map((line, i) => {
-    if (line.startsWith("## ")) return <h2 key={i} className="font-heading text-3xl text-white tracking-wide mt-8 mb-4">{line.slice(3)}</h2>;
-    if (line.startsWith("### ")) return <h3 key={i} className="font-heading text-2xl text-[#2E8DFF] tracking-wide mt-6 mb-3">{line.slice(4)}</h3>;
-    if (line.startsWith("- ")) return <li key={i} className="text-[#9AA7B6] text-base leading-relaxed mb-2 ml-5 list-disc" dangerouslySetInnerHTML={{ __html: inline(line.slice(2)) }} />;
-    if (line.match(/^\d\. /)) return <li key={i} className="text-[#9AA7B6] text-base leading-relaxed mb-2 ml-5 list-decimal" dangerouslySetInnerHTML={{ __html: inline(line.slice(3)) }} />;
-    if (line.trim() === "") return <br key={i} />;
-    return <p key={i} className="text-[#9AA7B6] text-base leading-relaxed mb-3" dangerouslySetInnerHTML={{ __html: inline(line) }} />;
-  });
+  const out = [];
+  let list = null; // { ordered, items }
+  const flush = () => {
+    if (!list) return;
+    const Tag = list.ordered ? "ol" : "ul";
+    out.push(
+      <Tag key={out.length}>
+        {list.items.map((item, i) => <li key={i} dangerouslySetInnerHTML={html(item)} />)}
+      </Tag>
+    );
+    list = null;
+  };
+
+  for (const raw of content.split("\n")) {
+    const line = raw.trim();
+    const item = /^(?:-|(\d+)\.) (.*)$/.exec(line);
+    if (item) {
+      const ordered = item[1] !== undefined;
+      if (list && list.ordered !== ordered) flush();
+      list ??= { ordered, items: [] };
+      list.items.push(item[2]);
+      continue;
+    }
+    if (!line) continue; // blank lines separate blocks; they don't end a list
+    flush();
+    if (line.startsWith("### ")) out.push(<h3 key={out.length}>{line.slice(4)}</h3>);
+    else if (line.startsWith("## ")) out.push(<h2 key={out.length}>{line.slice(3)}</h2>);
+    else out.push(<p key={out.length} dangerouslySetInnerHTML={html(line)} />);
+  }
+  flush();
+  return out;
 }
 
-export default function BlogPost() {
+const longDate = (iso) =>
+  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export default function BlogPost({ onBookTrial }) {
   const { id } = useParams();
   const post = BLOG_POSTS.find((p) => p.slug === id || String(p.id) === id);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [id]);
-
   if (!post) {
     return (
-      <div className="pt-24 min-h-screen bg-obsidian flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-heading text-4xl text-white mb-4">POST NOT FOUND</h1>
-        <p className="text-[#9AA7B6] mb-8">This article doesn't exist or may have been removed.</p>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian px-6 pt-24 text-center">
+        <SEO title="Article Not Found" noindex />
+        <h1 className="ct-display mb-4 text-5xl">Post Not Found</h1>
+        <p className="mb-8 text-[#9AA7B6]">This article doesn't exist or may have been removed.</p>
         <Link to="/blog" className="btn-primary text-sm">Back to Blog</Link>
       </div>
     );
   }
 
+  // Two more to read: same category first, then the newest of the rest.
+  const related = [
+    ...BLOG_POSTS.filter((p) => p.id !== post.id && p.category === post.category),
+    ...BLOG_POSTS.filter((p) => p.id !== post.id && p.category !== post.category).reverse(),
+  ].slice(0, 2);
+
   return (
-    <div className="relative isolate pt-24 min-h-screen bg-obsidian">
+    <div className="relative isolate min-h-screen bg-obsidian pt-24">
       <SEO type="article" title={post.title} description={post.excerpt} path={`/blog/${post.slug}`} image={post.cover_image} schema={[articleSchema(post)]} />
       <PageBackdrop />
-      <div className="max-w-4xl mx-auto px-6 pt-8">
-        <Link to="/blog" className="flex items-center gap-2 text-[#9AA7B6] hover:text-white text-sm transition-colors duration-200 mb-8">
-          <ArrowLeft className="w-4 h-4" /> Back to Blog
+
+      <article className="mx-auto max-w-3xl px-6 pb-20 pt-8">
+        <Link to="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm text-[#9AA7B6] transition-colors duration-200 hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> All articles
         </Link>
-      </div>
-      {post.cover_image && (
-        <div className="max-w-4xl mx-auto px-6 mb-8">
-          <div className="aspect-[21/9] overflow-hidden">
-            <img src={post.cover_image} alt={post.title} className="w-full h-full object-cover" />
+
+        <header className="mt-6">
+          <p className="flex flex-wrap items-center gap-x-2 text-[11px] font-bold uppercase tracking-widest">
+            <span className="text-[#2E8DFF]">{post.category}</span>
+            <span className="font-medium text-[#9AA7B6]">{post.readingTime}</span>
+          </p>
+          <h1 className="ct-display mt-4 text-5xl sm:text-6xl">{post.title}</h1>
+          <p className="mt-5 text-lg leading-relaxed text-[#C6D2DF]">{post.excerpt}</p>
+          <p className="mt-6 border-y border-[#1E2A38] py-4 text-sm text-[#9AA7B6]">
+            By <span className="text-white">{post.author}</span>
+            <span className="mx-2 text-[#2E8DFF]">·</span>
+            <time dateTime={post.created_at}>{longDate(post.created_at)}</time>
+            {post.updated_at && post.updated_at !== post.created_at && (
+              <>
+                <span className="mx-2 text-[#2E8DFF]">·</span>
+                Updated <time dateTime={post.updated_at}>{longDate(post.updated_at)}</time>
+              </>
+            )}
+          </p>
+        </header>
+
+        {post.cover_image && (
+          <div className="ct-media mt-8 aspect-[16/9]">
+            <img src={post.cover_image} alt="" width="1200" height="675" decoding="async" className="ct-media__img" />
           </div>
-        </div>
-      )}
-      <article className="max-w-4xl mx-auto px-6 pb-20">
-        <div className="mb-6">
-          <div className="flex items-center gap-4 mb-4">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#2E8DFF]">{post.category}</span>
-            <div className="flex items-center gap-1 text-[#5C6B7C] text-xs">
-              <Calendar className="w-3 h-3" />
-              {new Date(post.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
-            </div>
-          </div>
-          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl text-white leading-none mb-4 tracking-wide">{post.title}</h1>
-          <p className="text-[#C9D5E3] text-lg leading-relaxed mb-8 max-w-[65ch]">{post.excerpt}</p>
-          <div className="section-divider mb-8" />
-        </div>
-        <div className="prose-dark">{renderContent(post.content)}</div>
-        <div className="mt-16 bg-[#131B25] border border-[#2E8DFF]/30 p-8">
-          <h3 className="font-heading text-3xl text-white mb-3">READY TO START TRAINING?</h3>
-          <p className="text-[#9AA7B6] text-sm mb-6">Book a FREE trial session at Cali Terrain, Secunderabad.</p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <a href="https://wa.me/918688458907?text=Hi%2C%20I%20want%20to%20book%20a%20free%20trial%20at%20Cali%20Terrain." target="_blank" rel="noopener noreferrer" className="btn-primary text-sm justify-center">Book Free Trial <ChevronRight className="w-4 h-4" /></a>
-            <Link to="/blog" className="btn-secondary text-sm justify-center">More Articles</Link>
-          </div>
-        </div>
+        )}
+
+        <div className="prose-dark mt-10">{renderContent(post.content)}</div>
       </article>
+
+      {related.length > 0 && (
+        <aside aria-label="More articles" className="border-t border-[#1E2A38] bg-[#0E141C] px-6 py-16">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="ct-eyebrow">Keep Reading</h2>
+            <ul className="mt-6 divide-y divide-[#1E2A38] border-y border-[#1E2A38]">
+              {related.map((p) => (
+                <li key={p.id}>
+                  <Link to={`/blog/${p.slug}`} className="group flex items-center justify-between gap-6 py-5">
+                    <span>
+                      <span className="block text-[11px] font-bold uppercase tracking-widest text-[#9AA7B6]">{p.category} · {p.readingTime}</span>
+                      <span className="mt-1.5 block font-heading text-2xl leading-tight tracking-wide text-white transition-colors duration-200 group-hover:text-[#6FB0FF] sm:text-3xl">{p.title}</span>
+                    </span>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#2E8DFF] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )}
+
+      <ClosingCta
+        eyebrow="Ready To Start?"
+        lines={["Put It", "Into Practice."]}
+        sub="Book a free trial session at Cali Terrain, Secunderabad."
+        onBookTrial={onBookTrial}
+        track="blog_post_closing"
+      />
     </div>
   );
 }

@@ -2,8 +2,9 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, Play, Quote, Sparkles, Trophy, X } from "lucide-react";
-import { Eyebrow, Header, MediaSlot, Section, StatRing } from "./ui";
+import { ArrowRight, Check, Play, Quote, Sparkles, Trophy, X } from "lucide-react";
+import { Eyebrow, FaqList, Header, MediaSlot, ProofLines, Section } from "./ui";
+import Modal from "@/components/ui/Modal";
 import { reveal, stagger, vpOnce } from "./anim";
 import { RESULTS, MEMBERSHIPS, FAQ, FINAL_CTA } from "@/data/home";
 import SplitText from "@/components/reactbits/SplitText";
@@ -18,22 +19,16 @@ import { coarsePointer, lowPower, useClientValue } from "@/lib/device";
 // gradient + grain below already give the section its resting look).
 const MuscleUp3D = lazy(() => import("@/components/home/MuscleUp3D"));
 
-// ── SECTION 10 · Results — outcome rings + member video stories ────────────
+// ── SECTION 10 · Results — verified proof + member video stories ───────────
 // Consolidates the old Why-Stay, Member-Journeys and Testimonials sections.
 export function ResultsSection() {
   return (
     <Section id="results" className="bg-[#0E141C]">
       <Header eyebrow={RESULTS.eyebrow} lines={RESULTS.title} sub={RESULTS.sub} maxSub="max-w-2xl" />
 
-      {/* Outcome rings + supporting reasons */}
+      {/* Verified figures as display type + supporting reasons */}
       <div className="grid items-center gap-10 lg:grid-cols-2">
-        <motion.div initial="hidden" whileInView="visible" viewport={vpOnce} variants={stagger} className="grid grid-cols-3 gap-4">
-          {RESULTS.outcomes.map((o) => (
-            <motion.div key={o.label} variants={reveal}>
-              <StatRing value={o.value} suffix={o.suffix} label={o.label} />
-            </motion.div>
-          ))}
-        </motion.div>
+        <ProofLines items={RESULTS.outcomes} className="lg:text-6xl" />
 
         <motion.div initial="hidden" whileInView="visible" viewport={vpOnce} variants={stagger} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {RESULTS.reasons.map((r) => {
@@ -61,8 +56,8 @@ export function ResultsSection() {
 }
 
 // Real member video stories. Used by the home Results section and the Hall of
-// Fame page. The play badge opens the reel with sound in a native <dialog>
-// (Esc, focus trap and backdrop come free); the inline clip stays muted.
+// Fame page. Cards show the poster only: the reels are 4–8 MB each, so nothing
+// downloads until the play badge opens one, with sound, in the shared Modal.
 export function MemberStories() {
   const [reel, setReel] = useState(null);
   return (
@@ -86,21 +81,21 @@ export function MemberStories() {
               <div className="group/v relative overflow-hidden">
                 {/* React Bits GlareHover: light sweep across the story media on hover */}
                 <GlareHover>
-                  <MediaSlot media={{ ...s.media, ratio: "4/5" }} video={s.video} align="items-center" scrim="ct-media__scrim--full">
+                  <MediaSlot media={{ ...s.media, ratio: "4/5" }} alt={`${s.name}, ${s.achieved}`} align="items-center" scrim="ct-media__scrim--full">
                     {s.video && (
                       <button
                         type="button"
                         onClick={() => setReel(s)}
                         aria-label={`Play ${s.name}'s story`}
-                        className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-black/40 backdrop-blur transition-transform group-hover/v:scale-110"
+                        className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-[#05080D]/50 transition-transform duration-300 group-hover/v:scale-110"
                       >
                         <Play className="h-7 w-7 fill-white text-white" />
                       </button>
                     )}
                   </MediaSlot>
                 </GlareHover>
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 bg-[#1F6FE0] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
-                  <Trophy className="h-2.5 w-2.5" /> {s.achieved}
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 bg-[#1F6FE0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  <Trophy className="h-3 w-3" /> {s.achieved}
                 </span>
               </div>
               <figcaption className="p-5">
@@ -112,33 +107,26 @@ export function MemberStories() {
           ))}
         </motion.div>
 
+        {/* Unmounting the Modal is what stops the audio, so every close routes through state. */}
         {reel && (
-          <dialog
-            // showModal() for the backdrop + focus trap; every close routes
-            // through state instead of the dialog's own close event, because
-            // unmounting is the only thing that reliably stops the audio.
-            ref={(el) => { if (el && !el.open) el.showModal(); }}
-            onClick={(e) => { if (e.target === e.currentTarget) setReel(null); }}
-            onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); setReel(null); } }}
-            className="m-0 h-full max-h-none w-full max-w-none bg-transparent p-4 backdrop:bg-black/85 open:flex open:items-center open:justify-center"
-          >
+          <Modal onClose={() => setReel(null)} label={`${reel.name}'s story`}>
+            <button
+              type="button"
+              onClick={() => setReel(null)}
+              aria-label="Close video"
+              className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-[#05080D]/70 text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
             <video
               src={reel.video}
               poster={reel.media?.img}
               controls
               autoPlay
               playsInline
-              className="max-h-full w-auto max-w-full"
+              className="max-h-[calc(100dvh-2rem)] w-auto max-w-full"
             />
-            <button
-              type="button"
-              onClick={() => setReel(null)}
-              aria-label="Close video"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/60 text-white backdrop-blur"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </dialog>
+          </Modal>
         )}
     </>
   );
@@ -155,10 +143,12 @@ export function MembershipsSection({ onBookTrial }) {
         whileInView="visible"
         viewport={vpOnce}
         variants={stagger}
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="ct-scroll-x -mx-6 gap-4 px-6 pb-2 pt-4 scroll-pl-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0 lg:grid-cols-4"
       >
+        {/* Phone: swipe through plans instead of four cards stacked 2,000px tall.
+            pt-4 keeps the "Most Popular" badge inside the scroller's clip. */}
         {MEMBERSHIPS.tiers.map((tier) => (
-          <motion.div key={tier.name} variants={reveal} className="relative">
+          <motion.div key={tier.name} variants={reveal} className="relative w-[82vw] max-w-[340px] sm:w-auto sm:max-w-none">
             {/* Badge lives outside the SpotlightCard — its overflow:hidden would clip the -top offset */}
             {tier.badge && (
               <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 bg-[#2E8DFF] px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white">
@@ -217,34 +207,11 @@ export function MembershipsSection({ onBookTrial }) {
 
 // ── SECTION 15 · FAQ ──────────────────────────────────────────────────────
 export function FaqSection({ onBookTrial }) {
-  const [open, setOpen] = useState(0);
   return (
     <Section id="faq" className="bg-[#0E141C]">
       <Header eyebrow={FAQ.eyebrow} lines={FAQ.title} sub={FAQ.sub} center maxSub="max-w-2xl" />
 
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={vpOnce}
-        variants={stagger}
-        className="mx-auto max-w-3xl space-y-3"
-      >
-        {FAQ.items.map((item, i) => (
-          <motion.div key={item.q} variants={reveal} className="faq-panel border border-[#1E2A38] bg-[#131B25]">
-            <button
-              onClick={() => setOpen(open === i ? null : i)}
-              className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
-              aria-expanded={open === i}
-            >
-              <span className="text-sm font-medium text-white">{item.q}</span>
-              <ChevronDown className={`h-4 w-4 shrink-0 text-[#2E8DFF] transition-transform duration-200 ${open === i ? "rotate-180" : ""}`} />
-            </button>
-            <div className={`faq-answer px-6 ${open === i ? "is-open" : ""}`}>
-              <p className="pb-4 text-sm leading-relaxed text-[#9AA7B6]">{item.a}</p>
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
+      <FaqList items={FAQ.items} />
 
       <motion.div initial="hidden" whileInView="visible" viewport={vpOnce} variants={reveal} className="mt-8 text-center">
         <p className="ct-sub mb-4 text-sm">Ready to find your answers in person?</p>
@@ -272,10 +239,13 @@ export function FinalCtaSection({ onBookTrial }) {
           through the full rep. Reduced motion freezes it at the top. */}
       {near && heavy && (
         <Suspense fallback={null}>
-          <MuscleUp3D className="-z-10 opacity-70" />
+          <MuscleUp3D className="-z-10 opacity-60" />
         </Suspense>
       )}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_120%_at_50%_0%,rgba(46,141,255,0.14),transparent_60%)]" />
+      {/* Bed for the copy: the particle athlete runs straight behind the headline,
+          so the centre is darkened and the figure reads around the text, not through it. */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_42%_at_50%_50%,rgba(11,16,22,0.9),rgba(11,16,22,0.55)_60%,transparent_100%)]" />
       <div className="hero-grain pointer-events-none absolute inset-0 -z-10 opacity-30" />
 
       <motion.div
